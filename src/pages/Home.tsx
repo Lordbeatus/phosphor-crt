@@ -35,7 +35,7 @@ type Entry = { id: number; input: string }
 
 const SESSION_KEY = 'phosphor.session'
 const MAX_ENTRIES = 40
-const EMAIL = links[0].href
+const EMAIL = links.find((l) => l.label === 'EMAIL')?.href ?? links[0].href
 
 const actionClass =
   'focus-ring flex min-h-10 items-center justify-between gap-2 px-2 text-body leading-none hover:bg-ph-ink/15 focus-visible:!outline-ph-ink md:min-h-[26px]'
