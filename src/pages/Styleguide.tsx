@@ -67,11 +67,19 @@ export function Styleguide() {
 
   return (
     <Frame wide>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <a
+          href="#"
+          className="focus-ring inline-flex min-h-10 items-center underline decoration-ph-faint decoration-2 underline-offset-4 hover:decoration-ph"
+        >
+          {'<'} BACK TO PORTFOLIO
+        </a>
+        <Segmented label="Live phosphor" value={term.phosphor} options={phosphors} onChange={term.setPhosphor} />
+      </div>
       <PageHeader
         kicker="STYLEGUIDE / THE TUBE'S PARTS"
         title="DESIGN SYSTEM"
         intro="EVERY TOKEN AND COMPONENT, RENDERED BY THE REAL COMPONENTS. HOVER, FOCUS AND PRESSED ARE PINNED WITH DATA-FORCE."
-        aside={<Segmented label="Live phosphor" value={term.phosphor} options={phosphors} onChange={term.setPhosphor} className="hidden md:inline-flex" />}
       />
 
       <Section id="sg-color" title="COLOUR / 3 PHOSPHORS">
@@ -245,6 +253,9 @@ export function Styleguide() {
           <Cell label="ERROR">
             <PromptInput value="" onChange={() => {}} onSubmit={() => {}} error="NOTHING TO SEND. TYPE HELP TO LIST COMMANDS." className="w-full" />
           </Cell>
+          <Cell label="LOADING">
+            <PromptInput value="opening project" onChange={() => {}} onSubmit={() => {}} busy className="w-full" />
+          </Cell>
           <Cell label="DISABLED">
             <PromptInput value="" onChange={() => {}} onSubmit={() => {}} disabled className="w-full" />
           </Cell>
@@ -279,6 +290,15 @@ export function Styleguide() {
           ))}
         </div>
       </Section>
+
+      <div className="flex justify-end border-t-2 border-dotted border-ph-faint pt-3">
+        <a
+          href="#"
+          className="focus-ring inline-flex min-h-10 items-center underline decoration-ph-faint decoration-2 underline-offset-4 hover:decoration-ph"
+        >
+          {'<'} BACK TO PORTFOLIO
+        </a>
+      </div>
 
       <Modal
         open={modal}

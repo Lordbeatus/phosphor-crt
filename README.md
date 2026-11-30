@@ -5,8 +5,9 @@ One orange CRT tube: curved glass, scanlines, ASCII illustrations, dotted
 leaders and a prompt that actually works. Change the words in one file and the
 tube is yours.
 
-The whole thing is static — no server, no database, no tracking. The prompt runs
-in the browser and remembers the last session in `localStorage`.
+The whole thing is static — no server, no database, no analytics. The prompt runs
+in the browser and remembers the last session in `localStorage`. The only
+third-party request is the VT323 font from Google Fonts.
 
 ## Run it
 
@@ -21,7 +22,8 @@ Node works too: `npm install`, `npm run dev`, `npm run build`.
 
 ## What is in the box
 
-- `src/content.ts` — every name, section, project, link and command. Start here.
+- `src/content.ts` — the persona, banner, four sections, three projects, stack,
+  contact links and prompt copy. Start here.
 - `src/styles.css` — the design tokens: three phosphors (`data-phosphor`),
   tube glass, scanlines, dotted leaders, type scale, motion. Add a phosphor by
   adding one block of `--ph*` variables.
@@ -33,6 +35,9 @@ Node works too: `npm install`, `npm run dev`, `npm run build`.
   rectangles and lines on a 46 × 19 character grid. Add an art here and give it
   a name in `ArtKey`.
 - `src/lib/commands.tsx` — the prompt: `parse`, side effects and the output log.
+- `src/lib/terminal.tsx` — the shared display state (phosphor, effects, overlays,
+  toast) that `Frame`, `Footer`, `AsciiArt` and the overlays read. Take it, with
+  `storage.ts`, `motion.ts` and `cx.ts`, if you lift those components.
 - `src/pages/Home.tsx` — the portfolio: section carousel, index, prompt, modals.
 - `src/pages/Styleguide.tsx` — every token and component, live, at `#styleguide`.
 
@@ -41,13 +46,17 @@ Node works too: `npm install`, `npm run dev`, `npm run build`.
 1. **Words and links.** `src/content.ts` holds the placeholder persona
    (`JANE DOE`), the banner, four sections, three projects, the stack, the
    contact links and the prompt intro. Search for `JANE` and replace it. Replace
-   every `https://example.com` with a real URL.
+   every `https://example.com` with a real URL. Then set the document title and
+   description in `index.html` (the only copy outside `content.ts`) and swap
+   `public/favicon.svg`. `person.email` is the single address: the CONTACT
+   section builds its `mailto:` from it and the `email` command copies it.
 2. **Projects.** Each entry in `projects` has an `id` used by `open <id>`, plus
    `live` and `code` links. Add or remove entries; the work list, modals and
    commands all read from the same array.
 3. **Colour.** Each phosphor is a block in `src/styles.css` and an entry in
    `phosphors` in `src/content.ts`. The three that ship are orange, amber and
-   green. Press `C` to cycle them.
+   green. Press `C` to cycle them, or use the COLOR row under the index (it
+   works on touch; EFFECTS does the same for scanlines and flicker).
 4. **The mark.** `src/components/Logo.tsx` is a 10 × 10 pixel bitmap. Swap the
    `PATTERN` rows for your own glyph, or drop the component.
 5. **Illustrations.** `src/lib/ascii.ts` exposes `circle`, `ring`, `rect`, `rows`,
@@ -55,8 +64,9 @@ Node works too: `npm install`, `npm run dev`, `npm run build`.
    portfolio arts are `terminal`, `person`, `layers` and `mail`; five extras are
    included for reuse.
 6. **Prompt commands.** Add a name to `commands` in `src/content.ts`, handle it in
-   `effect` / `Output` in `src/lib/commands.tsx`, and (optionally) a key in
-   `src/pages/Home.tsx`.
+   `effect` / `Output` in `src/lib/commands.tsx`. Section shortcuts live in
+   `prompt.actions`; their keys and their rows in the shortcut overlay are
+   generated from that list, so nothing else needs editing.
 
 ## Keyboard
 
@@ -97,6 +107,7 @@ The repository is marked as a template on GitHub: press **Use this template**
 gh repo create my-portfolio --template Lordbeatus/phosphor-crt --public --clone
 ```
 
-The style itself is only CSS variables and React components; lift
-`src/styles.css` and the pieces of `src/components/` you need into any other
-project.
+The style itself is CSS variables plus React components. For a different app,
+start with `src/styles.css` and the pieces of `src/components/` you need (plus
+`cx` and, for the tube shell, `lib/terminal.tsx`), and arrange them however the
+new page wants.

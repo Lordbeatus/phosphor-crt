@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { ButtonHTMLAttributes } from 'react'
 
 import { cx } from '../lib/cx'
 import { Spinner } from './Spinner'
@@ -25,10 +25,9 @@ type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
   size?: 'sm' | 'md'
   loading?: boolean
   force?: ForceState
-  trailing?: ReactNode
 }
 
-export function Button({ variant = 'line', size = 'md', loading, force, trailing, className, children, disabled, type = 'button', ...rest }: Props) {
+export function Button({ variant = 'line', size = 'md', loading, force, className, children, disabled, type = 'button', ...rest }: Props) {
   return (
     <button
       type={type}
@@ -40,7 +39,6 @@ export function Button({ variant = 'line', size = 'md', loading, force, trailing
     >
       {loading && <Spinner />}
       <span>{children}</span>
-      {trailing}
     </button>
   )
 }

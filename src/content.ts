@@ -1,11 +1,14 @@
-// Every word, link and project on this site lives here. Edit this file first;
-// the components only lay it out. Search for "JANE" to find every placeholder.
+// Most of the copy, every section, project and link on this site lives here.
+// Edit this file first; the components only lay it out. Search for "JANE" to
+// find the placeholder identity. The document title and description in
+// index.html are the one exception, and are called out in the README.
 
 export const person = {
   name: 'JANE DOE',
   role: 'FULL-STACK DEVELOPER',
   status: 'OPEN TO WORK',
   location: 'BERLIN / REMOTE',
+  locationNote: 'REMOTE, OR BERLIN',
   email: 'hello@janedoe.dev',
   domain: 'JANEDOE.DEV',
   domainUrl: 'https://example.com',
@@ -18,16 +21,18 @@ export const banner = {
   title: 'CRT PORTFOLIO / ONE TUBE',
   right: 'SIGNAL STABLE / 9600 BAUD',
   lines: [
-    'JANE DOE / FULL-STACK DEVELOPER.',
+    `${person.name} / ${person.role}.`,
     'BROWSER TO DATABASE. DESIGN TO DEPLOY.',
-    'OPEN TO WORK. REMOTE, OR BERLIN.',
+    `${person.status}. ${person.locationNote}.`,
   ],
 }
 
 export type ArtKey = 'cloud' | 'together' | 'apps' | 'key' | 'display' | 'terminal' | 'person' | 'layers' | 'mail'
 
+export type SectionId = 'work' | 'about' | 'stack' | 'contact'
+
 export type Section = {
-  id: 'work' | 'about' | 'stack' | 'contact'
+  id: SectionId
   label: string
   kicker: string
   headline: string
@@ -160,10 +165,10 @@ export const projects: Project[] = [
 ]
 
 export const facts = [
-  { k: 'BASE', v: 'BERLIN / REMOTE' },
+  { k: 'BASE', v: person.location },
   { k: 'EXPERIENCE', v: '6 YEARS' },
   { k: 'FOCUS', v: 'PRODUCT ENGINEERING' },
-  { k: 'STATUS', v: 'OPEN TO WORK' },
+  { k: 'STATUS', v: person.status },
 ]
 
 export const stackGroups = [
@@ -174,7 +179,7 @@ export const stackGroups = [
 ]
 
 export const links = [
-  { label: 'EMAIL', value: 'hello@janedoe.dev', href: 'mailto:hello@janedoe.dev' },
+  { label: 'EMAIL', value: person.email, href: `mailto:${person.email}` },
   { label: 'GITHUB', value: 'GITHUB.COM/JANEDOE', href: 'https://example.com' },
   { label: 'LINKEDIN', value: 'LINKEDIN.COM/IN/JANEDOE', href: 'https://example.com' },
   { label: 'READ.CV', value: 'READ.CV/JANEDOE', href: 'https://example.com' },
@@ -186,10 +191,10 @@ export const prompt = {
   placeholder: 'type help, or ask whoami',
   send: 'SEND',
   actions: [
-    { label: 'WORK', key: 'W' },
-    { label: 'ABOUT', key: 'A' },
-    { label: 'STACK', key: 'S' },
-  ],
+    { label: 'WORK', key: 'W', section: 'work' },
+    { label: 'ABOUT', key: 'A', section: 'about' },
+    { label: 'STACK', key: 'S', section: 'stack' },
+  ] as { label: string; key: string; section: SectionId }[],
   emailAction: 'EMAIL',
   sessionTitle: 'SESSION / TTY01',
   back: 'BACK TO SECTIONS',
@@ -204,7 +209,7 @@ export const commands: { name: string; usage?: string; text: string }[] = [
   { name: 'about', text: 'the longer version' },
   { name: 'stack', text: 'tools i reach for' },
   { name: 'contact', text: 'email and links' },
-  { name: 'open', usage: 'open [loop|shelf|night-shift]', text: 'open a project' },
+  { name: 'open', usage: 'open [project]', text: 'open a project' },
   { name: 'email', text: 'copy my address' },
   { name: 'color', usage: 'color [orange|amber|green]', text: 'change the phosphor' },
   { name: 'fx', usage: 'fx [on|off]', text: 'scanlines and flicker' },
@@ -214,14 +219,18 @@ export const commands: { name: string; usage?: string; text: string }[] = [
 
 export type Shortcut = { keys: string[]; label: string; scope: 'ANYWHERE' | 'SECTIONS' | 'PROMPT' }
 
+const actionShortcuts: Shortcut[] = prompt.actions.map((a) => ({
+  keys: [a.key],
+  label: a.label,
+  scope: 'SECTIONS',
+}))
+
 export const shortcuts: Shortcut[] = [
   { keys: ['↑', '↓'], label: 'SELECT A SECTION', scope: 'SECTIONS' },
   { keys: ['1', '-', '4'], label: 'JUMP TO A SECTION', scope: 'SECTIONS' },
   { keys: ['↵'], label: 'OPEN THE SELECTED SECTION', scope: 'SECTIONS' },
   { keys: ['U'], label: 'READ THIS SECTION', scope: 'SECTIONS' },
-  { keys: ['W'], label: 'WORK', scope: 'SECTIONS' },
-  { keys: ['A'], label: 'ABOUT', scope: 'SECTIONS' },
-  { keys: ['S'], label: 'STACK', scope: 'SECTIONS' },
+  ...actionShortcuts,
   { keys: ['/'], label: 'FOCUS THE PROMPT', scope: 'SECTIONS' },
   { keys: ['↑', '↓'], label: 'RECALL EARLIER COMMANDS', scope: 'PROMPT' },
   { keys: ['ESC'], label: 'LEAVE THE PROMPT', scope: 'PROMPT' },

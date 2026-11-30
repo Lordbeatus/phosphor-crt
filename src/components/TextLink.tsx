@@ -6,13 +6,11 @@ type Props = {
   href: string
   children: ReactNode
   className?: string
-  /** Defaults to true for http(s) links; internal anchors stay in the tab. */
-  external?: boolean
 }
 
 /** A link drawn as terminal text: dotted underline, bright on hover. */
-export function TextLink({ href, children, className, external }: Props) {
-  const out = external ?? /^https?:/i.test(href)
+export function TextLink({ href, children, className }: Props) {
+  const out = /^https?:/i.test(href)
   return (
     <a
       href={href}

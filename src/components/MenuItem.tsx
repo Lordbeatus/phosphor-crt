@@ -11,7 +11,7 @@ type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
 }
 
 /** A numbered row in a terminal menu. The selected row is a lit bar. */
-export const menuItemClass = (selected?: boolean) =>
+const menuItemClass = (selected?: boolean) =>
   cx(
     'focus-ring flex min-h-10 w-full items-center gap-3 px-2 text-left text-lead uppercase leading-none',
     'transition-[background-color,color] duration-[120ms]',

@@ -13,12 +13,14 @@ type Props = {
   disabled?: boolean
   error?: string
   force?: ForceState
+  /** Accessible name for the form landmark; defaults to the kit's name. */
+  ariaLabel?: string
   className?: string
 }
 
 /** "YOU >" command line with a dotted baseline and a SEND key. */
 export const PromptInput = forwardRef<HTMLInputElement, Props>(function PromptInput(
-  { value, onChange, onSubmit, onKeyDown, busy, disabled, error, force, className },
+  { value, onChange, onSubmit, onKeyDown, busy, disabled, error, force, ariaLabel = 'Terminal prompt', className },
   ref,
 ) {
   const id = useId()
@@ -26,7 +28,7 @@ export const PromptInput = forwardRef<HTMLInputElement, Props>(function PromptIn
   return (
     <form
       role="search"
-      aria-label="Phosphor prompt"
+      aria-label={ariaLabel}
       className={cx('flex flex-col gap-1', className)}
       onSubmit={(e) => {
         e.preventDefault()

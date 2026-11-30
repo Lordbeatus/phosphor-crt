@@ -60,6 +60,16 @@ export function Modal({ open, onClose, title, children, footer, wide }: Props) {
     }
   }, [open])
 
+  // The open dialog can swap its contents (a section, then one of its projects).
+  // The focused control unmounts with the old contents, which would leave focus
+  // on <body> and let Tab escape behind the dialog. Pull it back inside.
+  useEffect(() => {
+    if (!open) return
+    const root = box.current
+    if (!root) return
+    if (!root.contains(document.activeElement)) root.focus()
+  })
+
   if (!open) return null
   return createPortal(
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/80 p-3 sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -68,8 +78,9 @@ export function Modal({ open, onClose, title, children, footer, wide }: Props) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={id}
+        tabIndex={-1}
         className={cx(
-          'tube phosphor row-in flex max-h-[min(88svh,760px)] w-full flex-col text-ph',
+          'tube phosphor row-in flex max-h-[min(88svh,760px)] w-full flex-col text-ph outline-none',
           '!rounded-[var(--radius-tube-sm)]',
           wide ? 'max-w-3xl' : 'max-w-xl',
         )}

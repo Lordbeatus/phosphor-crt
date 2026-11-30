@@ -114,28 +114,31 @@ export function Home() {
         const d = k === 'ArrowUp' || k === 'ArrowLeft' ? -1 : 1
         setIndex((s) => (s + d + sections.length) % sections.length)
         setView('section')
-      } else if (/^[1-4]$/.test(k)) {
-        setIndex(Number(k) - 1)
-        setView('section')
+      } else if (/^[1-9]$/.test(k)) {
+        const i = Number(k) - 1
+        if (i < sections.length) {
+          setIndex(i)
+          setView('section')
+        }
       } else if (k === 'Enter' && !onControl) {
         e.preventDefault()
         setSectionOpen(true)
       } else if (k === 'u' || k === 'U') {
         setSectionOpen(true)
-      } else if (k === 'w' || k === 'W') {
-        setIndex(0)
-        setView('section')
-      } else if (k === 'a' || k === 'A') {
-        setIndex(1)
-        setView('section')
-      } else if (k === 's' || k === 'S') {
-        setIndex(2)
-        setView('section')
       } else if (k === '/') {
         e.preventDefault()
         inputRef.current?.focus()
       } else if (k === 'Escape' && view === 'session') {
         setView('section')
+      } else {
+        // The action keys (W, A, S) and their sections come from content.ts, so
+        // adding or reordering a section cannot silently bind the wrong one.
+        const action = prompt.actions.find((a) => a.key.toLowerCase() === k.toLowerCase())
+        if (action) {
+          const i = sections.findIndex((s) => s.id === action.section)
+          if (i >= 0) setIndex(i)
+          setView('section')
+        }
       }
     }
     window.addEventListener('keydown', onKey)
@@ -167,7 +170,8 @@ export function Home() {
   const selectAction = (key: string) => {
     const target = prompt.actions.find((a) => a.key === key)
     if (!target) return
-    setIndex(prompt.actions.indexOf(target))
+    const i = sections.findIndex((s) => s.id === target.section)
+    if (i >= 0) setIndex(i)
     setView('section')
   }
 
@@ -183,7 +187,7 @@ export function Home() {
       </h1>
 
       <div className="flex items-stretch gap-4 sm:gap-6">
-        <Logo className="hidden h-[118px] w-[118px] shrink-0 self-center sm:block" />
+        <Logo title={person.name} className="hidden h-[118px] w-[118px] shrink-0 self-center sm:block" />
         <Banner title={banner.title} right={banner.right} lines={banner.lines} className="min-w-0 flex-1" />
       </div>
 
@@ -199,32 +203,38 @@ export function Home() {
                 {section.headline}
               </p>
               <p className="m-0 text-body">{section.route}</p>
-              <div className="flex h-[clamp(170px,19vw,270px)] items-center justify-center">
-                <AsciiArt key={section.art} art={section.art} label={`Illustration: ${section.label.toLowerCase()}`} />
-              </div>
+              {section.id === 'work' ? (
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                  <div className="flex h-[clamp(175px,20vw,290px)] flex-1 items-center justify-center">
+                    <AsciiArt art={section.art} label={`Illustration: ${section.label.toLowerCase()}`} />
+                  </div>
+                  <div role="group" aria-label="Selected projects" className="flex w-full shrink-0 flex-col gap-0.5 sm:w-[248px]">
+                    {projects.map((p, i) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => setProjectId(p.id)}
+                        className="focus-ring flex min-h-9 items-end gap-2 text-left hover:bg-ph/15"
+                      >
+                        <span className="shrink-0">
+                          {String(i + 1).padStart(2, '0')} {p.name}
+                        </span>
+                        <span className="leader" aria-hidden="true" />
+                        <span className="shrink-0 text-ph-dim">{p.year}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <div className="flex h-[clamp(175px,20vw,290px)] items-center justify-center">
+                  <AsciiArt key={section.art} art={section.art} label={`Illustration: ${section.label.toLowerCase()}`} />
+                </div>
+              )}
               {section.caption.map((c) => (
                 <p key={c} className="m-0 text-body">
                   {c}
                 </p>
               ))}
-              {section.id === 'work' && (
-                <div className="mt-1 flex flex-col gap-0.5">
-                  {projects.map((p, i) => (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => setProjectId(p.id)}
-                      className="focus-ring flex min-h-8 items-end gap-2 text-left hover:bg-ph/15"
-                    >
-                      <span className="shrink-0">
-                        {String(i + 1).padStart(2, '0')} {p.name}
-                      </span>
-                      <span className="leader" aria-hidden="true" />
-                      <span className="shrink-0 text-ph-dim">{p.year}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
             </>
           ) : (
             <>
@@ -295,6 +305,7 @@ export function Home() {
               label={`${menu.colorLabel}: ${phosphors.find((p) => p.id === term.phosphor)?.label}`}
               k="C"
             />
+            <LegendRow onClick={() => term.setFx(!term.fx)} label={`EFFECTS: ${term.fx ? 'ON' : 'OFF'}`} k="F" />
           </div>
         </aside>
       </div>
@@ -332,6 +343,7 @@ export function Home() {
           onSubmit={() => run(value)}
           onKeyDown={onPromptKey}
           error={error}
+          ariaLabel={`${person.name} prompt`}
         />
       </section>
 
@@ -349,9 +361,11 @@ export function Home() {
               <div className="flex flex-wrap gap-2">
                 <a href={project.code} target="_blank" rel="noreferrer" className={buttonClass('line', 'sm')}>
                   CODE <span aria-hidden="true">{'↗'}</span>
+                  <span className="sr-only"> (opens in a new tab)</span>
                 </a>
                 <a href={project.live} target="_blank" rel="noreferrer" className={buttonClass('fill', 'sm')}>
                   LIVE <span aria-hidden="true">{'↗'}</span>
+                  <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               </div>
             </div>

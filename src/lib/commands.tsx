@@ -87,6 +87,7 @@ export function Output({ input, onOpenProject }: { input: string; onOpenProject:
   if (p.kind === 'text') {
     return <Dim>I ONLY TAKE COMMANDS HERE. TYPE HELP, OR PICK A SECTION ON THE RIGHT.</Dim>
   }
+  const about = sections.find((s) => s.id === 'about')
   switch (p.name) {
     case 'help':
       return (
@@ -120,7 +121,7 @@ export function Output({ input, onOpenProject }: { input: string; onOpenProject:
               key={project.id}
               type="button"
               onClick={() => onOpenProject(project.id)}
-              className="focus-ring flex min-h-8 items-end gap-2 text-left hover:bg-ph/15"
+              className="focus-ring flex min-h-9 items-end gap-2 text-left hover:bg-ph/15"
             >
               <span className="shrink-0">
                 {String(i + 1).padStart(2, '0')} {project.name}
@@ -135,7 +136,7 @@ export function Output({ input, onOpenProject }: { input: string; onOpenProject:
     case 'about':
       return (
         <div className="flex flex-col gap-1">
-          {sections[1].detail.map((line, i) =>
+          {(about?.detail ?? []).map((line, i) =>
             i === 0 ? (
               <p key={line} className="m-0">
                 {line}
@@ -190,8 +191,8 @@ export function Output({ input, onOpenProject }: { input: string; onOpenProject:
     case 'email':
       return (
         <div className="flex flex-col gap-1">
-          <p className="m-0">COPIED TO CLIPBOARD: {person.email}</p>
-          <Dim>OR OPEN THE CONTACT SECTION [4].</Dim>
+          <p className="m-0">EMAIL: {person.email}</p>
+          <Dim>COPIED IF YOUR BROWSER ALLOWS IT. USE THE ADDRESS ABOVE OTHERWISE.</Dim>
         </div>
       )
     case 'color':
