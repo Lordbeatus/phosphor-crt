@@ -30,16 +30,20 @@ Node works too: `npm install`, `npm run dev`, `npm run build`.
 - `src/components/` — the kit: `Frame`, `Tube`, `Banner`, `Button`, `Panel`,
   `Tag`, `Field`, `Leader`, `KeyCap`, `MenuItem`, `PageHeader`, `PromptInput`,
   `Segmented`, `Modal`, `Accordion`, `CodeBlock`, `Empty`, `Spinner`, `Logo`,
-  `Toast` and the ASCII `AsciiArt`.
+  `Toast` and the ASCII `AsciiArt`. The shell is a slot: `Frame` takes `header`
+  and `footer` nodes, and `PromptInput` takes its label, placeholder and send
+  text as props, so the kit can carry copy other than this portfolio's.
 - `src/lib/ascii.ts` — the ASCII illustrations, rasterised from circles, rings,
-  rectangles and lines on a 46 × 19 character grid. Add an art here and give it
-  a name in `ArtKey`.
+  rectangles and lines on a 46 × 19 character grid. Add an art to `ARTS`; the
+  `ArtKey` type and the styleguide's gallery follow it automatically.
 - `src/lib/commands.tsx` — the prompt: `parse`, side effects and the output log.
 - `src/lib/terminal.tsx` — the shared display state (phosphor, effects, overlays,
   toast) that `Frame`, `Footer`, `AsciiArt` and the overlays read. Take it, with
   `storage.ts`, `motion.ts` and `cx.ts`, if you lift those components.
 - `src/pages/Home.tsx` — the portfolio: section carousel, index, prompt, modals.
-- `src/pages/Styleguide.tsx` — every token and component, live, at `#styleguide`.
+- `src/pages/Styleguide.tsx` — every token and component at `#styleguide`. The
+  specimens use the real utilities and variables; colour hexes and font sizes
+  are measured from the page, not duplicated in TypeScript.
 
 ## Make it yours
 
@@ -53,10 +57,13 @@ Node works too: `npm install`, `npm run dev`, `npm run build`.
 2. **Projects.** Each entry in `projects` has an `id` used by `open <id>`, plus
    `live` and `code` links. Add or remove entries; the work list, modals and
    commands all read from the same array.
-3. **Colour.** Each phosphor is a block in `src/styles.css` and an entry in
-   `phosphors` in `src/content.ts`. The three that ship are orange, amber and
-   green. Press `C` to cycle them, or use the COLOR row under the index (it
-   works on touch; EFFECTS does the same for scanlines and flicker).
+3. **Colour.** Add a block of `--ph*` variables under a new
+   `[data-phosphor='...']` selector in `src/styles.css`, then add `{ id, label }`
+   to `phosphors` in `src/content.ts`. That is the whole path: the `Phosphor`
+   type follows the array, and `#styleguide` reads the computed colours instead
+   of a copy. The three that ship are orange, amber and green. Press `C` to
+   cycle them, or use the COLOR row under the index (it works on touch; EFFECTS
+   does the same for scanlines and flicker).
 4. **The mark.** `src/components/Logo.tsx` is a 10 × 10 pixel bitmap. Swap the
    `PATTERN` rows for your own glyph, or drop the component.
 5. **Illustrations.** `src/lib/ascii.ts` exposes `circle`, `ring`, `rect`, `rows`,

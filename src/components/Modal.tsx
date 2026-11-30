@@ -28,7 +28,7 @@ export function Modal({ open, onClose, title, children, footer, wide }: Props) {
     if (!open) return
     const opener = document.activeElement as HTMLElement | null
     const root = box.current
-    const first = root?.querySelector<HTMLElement>('[data-autofocus]') ?? root?.querySelector<HTMLElement>(FOCUSABLE)
+    const first = root?.querySelector<HTMLElement>(FOCUSABLE)
     first?.focus()
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -42,10 +42,11 @@ export function Modal({ open, onClose, title, children, footer, wide }: Props) {
       if (items.length === 0) return
       const a = items[0]
       const z = items[items.length - 1]
-      if (e.shiftKey && document.activeElement === a) {
+      const at = document.activeElement
+      if (e.shiftKey && (at === a || at === root)) {
         e.preventDefault()
         z.focus()
-      } else if (!e.shiftKey && document.activeElement === z) {
+      } else if (!e.shiftKey && at === z) {
         e.preventDefault()
         a.focus()
       }
@@ -89,7 +90,7 @@ export function Modal({ open, onClose, title, children, footer, wide }: Props) {
         <div className="tube-layer tube-vignette" aria-hidden="true" />
         <div className="tube-content flex min-h-0 flex-col">
           <div className="flex items-center justify-between gap-3 bg-ph px-5 py-2 text-lead text-ph-ink [text-shadow:none] sm:px-7">
-            <h2 id={id} className="m-0 text-lead font-normal">
+            <h2 id={id} className="m-0 min-w-0 break-words text-lead font-normal">
               {title}
             </h2>
             <button type="button" onClick={onClose} className="focus-ring min-h-10 px-2 text-body" aria-label="Close">

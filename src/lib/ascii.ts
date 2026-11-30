@@ -69,9 +69,12 @@ export const stroke =
 
 export type Art = { rows: string[]; path: [number, number][] }
 
+/** Every art that exists in ARTS; adding one here names it for content.ts. */
+export type ArtKey = keyof typeof ARTS
+
 const cloud = union(circle(23, 4, 3.2), circle(16, 6.5, 2.8), circle(30, 6.5, 2.8), rect(14, 6, 32, 9))
 
-export const ARTS: Record<string, Art> = {
+export const ARTS = {
   cloud: {
     rows: raster([
       { inside: cloud, fill: '+', edge: '#' },

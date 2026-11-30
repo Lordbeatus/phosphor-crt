@@ -8,8 +8,21 @@ import { Tube } from './Tube'
 /**
  * Page shell: a black room, one tube, the status line on top, the footer below.
  * The skip link moves focus without touching the hash (the hash picks the page).
+ * `header` / `footer` replace the portfolio examples when the tube is reused.
  */
-export function Frame({ children, wide, className }: { children: ReactNode; wide?: boolean; className?: string }) {
+export function Frame({
+  children,
+  wide,
+  className,
+  header,
+  footer,
+}: {
+  children: ReactNode
+  wide?: boolean
+  className?: string
+  header?: ReactNode
+  footer?: ReactNode
+}) {
   return (
     <div className="flex min-h-svh items-start justify-center bg-void px-2 py-3 sm:items-center sm:px-6 sm:py-3">
       <Tube
@@ -29,11 +42,11 @@ export function Frame({ children, wide, className }: { children: ReactNode; wide
         >
           SKIP TO CONTENT
         </a>
-        <TopBar />
+        {header ?? <TopBar />}
         <main id="main" tabIndex={-1} className={cx('flex min-w-0 flex-col gap-5 outline-none', className)}>
           {children}
         </main>
-        <Footer />
+        {footer ?? <Footer />}
       </Tube>
     </div>
   )

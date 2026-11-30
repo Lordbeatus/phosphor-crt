@@ -216,7 +216,7 @@ export function Home() {
                         onClick={() => setProjectId(p.id)}
                         className="focus-ring flex min-h-9 items-end gap-2 text-left hover:bg-ph/15"
                       >
-                        <span className="shrink-0">
+                        <span className="min-w-0">
                           {String(i + 1).padStart(2, '0')} {p.name}
                         </span>
                         <span className="leader" aria-hidden="true" />
@@ -273,7 +273,7 @@ export function Home() {
         {/* Right: the section index and the key legend. */}
         <aside aria-label="Sections" className="flex flex-col gap-2">
           <div>
-            <h2 className="m-0 text-body font-normal">{menu.title}</h2>
+            <h2 className="m-0 text-body font-normal">{menu.title(sections.length)}</h2>
             <DotRule className="mt-1" />
           </div>
           <div className="flex flex-col gap-0.5">
@@ -344,6 +344,9 @@ export function Home() {
           onKeyDown={onPromptKey}
           error={error}
           ariaLabel={`${person.name} prompt`}
+          label={prompt.label}
+          placeholder={prompt.placeholder}
+          send={prompt.send}
         />
       </section>
 
@@ -424,7 +427,7 @@ function SectionBody({ index, onOpenProject }: { index: number; onOpenProject: (
               className="focus-ring flex flex-col items-stretch gap-1 border-2 border-ph-faint px-3 py-2 text-left hover:border-ph hover:bg-ph/10"
             >
               <span className="flex items-end gap-2 text-lead">
-                <span className="shrink-0">
+                <span className="min-w-0">
                   {String(i + 1).padStart(2, '0')} {p.name}
                 </span>
                 <span className="leader" aria-hidden="true" />

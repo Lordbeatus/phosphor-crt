@@ -5,7 +5,7 @@ import { cx } from '../lib/cx'
 type Props<T extends string> = {
   label: string
   value: T
-  options: { id: T; label: string }[]
+  options: readonly { id: T; label: string }[]
   onChange: (v: T) => void
   className?: string
 }

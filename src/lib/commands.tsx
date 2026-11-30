@@ -123,7 +123,7 @@ export function Output({ input, onOpenProject }: { input: string; onOpenProject:
               onClick={() => onOpenProject(project.id)}
               className="focus-ring flex min-h-9 items-end gap-2 text-left hover:bg-ph/15"
             >
-              <span className="shrink-0">
+              <span className="min-w-0">
                 {String(i + 1).padStart(2, '0')} {project.name}
               </span>
               <span className="leader" aria-hidden="true" />

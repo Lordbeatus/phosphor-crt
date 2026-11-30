@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { Accordion } from '../components/Accordion'
 import { AsciiArt } from '../components/AsciiArt'
@@ -20,7 +20,8 @@ import { Segmented } from '../components/Segmented'
 import { Spinner } from '../components/Spinner'
 import { Tag } from '../components/Tag'
 import { TextLink } from '../components/TextLink'
-import { banner, phosphors, styleguide, type ArtKey, type Phosphor } from '../content'
+import { banner, phosphors, styleguide, type Phosphor } from '../content'
+import { ARTS, type ArtKey } from '../lib/ascii'
 import { useTerminal } from '../lib/terminal'
 import { useTitle } from '../lib/useTitle'
 
@@ -33,7 +34,8 @@ const STATES = [
   { label: 'LOADING', loading: true },
 ]
 
-const ARTS: ArtKey[] = ['terminal', 'person', 'layers', 'mail', 'apps', 'display', 'cloud', 'together', 'key']
+const ART_KEYS = Object.keys(ARTS) as ArtKey[]
+const SWATCHES = ['ph', 'ph-dim', 'ph-faint', 'ph-ink', 'glass', 'glass-2'] as const
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
@@ -57,6 +59,45 @@ function Cell({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
+/** Specimens use the real utilities; the px label is measured after mount. */
+function TypeRow({ token, sample }: { token: string; sample: string }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const [px, setPx] = useState<number | null>(null)
+  useEffect(() => {
+    if (ref.current) setPx(Math.round(parseFloat(getComputedStyle(ref.current).fontSize)))
+  }, [])
+  return (
+    <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-6">
+      <span className="w-40 shrink-0 text-micro text-ph-dim">
+        {token}
+        {px ? ` / ${px}PX` : ''}
+      </span>
+      <span ref={ref} className={`min-w-0 break-words ${token}`}>
+        {sample}
+      </span>
+    </div>
+  )
+}
+
+/** Read the phosphor variables from CSS instead of keeping a copy in TS. */
+function usePigments() {
+  const [pigments, setPigments] = useState<Record<Phosphor, Record<string, string>>>(() => ({}) as Record<Phosphor, Record<string, string>>)
+  useEffect(() => {
+    const next = {} as Record<Phosphor, Record<string, string>>
+    for (const p of phosphors) {
+      const probe = document.createElement('div')
+      probe.dataset.phosphor = p.id
+      probe.style.display = 'none'
+      document.body.appendChild(probe)
+      const styles = getComputedStyle(probe)
+      next[p.id] = Object.fromEntries(SWATCHES.map((name) => [name, styles.getPropertyValue(`--${name}`).trim()]))
+      probe.remove()
+    }
+    setPigments(next)
+  }, [])
+  return pigments
+}
+
 export function Styleguide() {
   useTitle('STYLEGUIDE')
   const term = useTerminal()
@@ -64,6 +105,7 @@ export function Styleguide() {
   const [modal, setModal] = useState(false)
   const [seg, setSeg] = useState<Phosphor>('orange')
   const [prompt, setPrompt] = useState('')
+  const pigments = usePigments()
 
   return (
     <Frame wide>
@@ -90,12 +132,12 @@ export function Styleguide() {
           {phosphors.map((p) => (
             <div key={p.id} data-phosphor={p.id} className="phosphor flex flex-col gap-2 border-2 border-ph-faint bg-glass p-3 text-ph">
               <span className="text-lead">{p.label}</span>
-              {Object.entries(styleguide.palettes[p.id]).map(([name, hex]) => (
+              {SWATCHES.map((name) => (
                 <div key={name} className="flex items-center gap-3">
-                  <span className="h-9 w-14 shrink-0 border-2 border-ph-faint" style={{ background: hex }} aria-hidden="true" />
+                  <span className="h-9 w-14 shrink-0 border-2 border-ph-faint" style={{ background: `var(--${name})` }} aria-hidden="true" />
                   <span className="flex min-w-0 flex-col leading-tight">
                     <span className="text-body">
-                      {name} <span className="text-ph-dim">{hex}</span>
+                      {name} <span className="text-ph-dim">{pigments[p.id]?.[name] || '...'}</span>
                     </span>
                     <span className="text-micro text-ph-dim">{styleguide.swatchNotes[name]}</span>
                   </span>
@@ -109,14 +151,7 @@ export function Styleguide() {
       <Section id="sg-type" title="TYPE / VT323">
         <div className="flex flex-col gap-3">
           {styleguide.type.map((t) => (
-            <div key={t.token} className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-6">
-              <span className="w-40 shrink-0 text-micro text-ph-dim">
-                {t.token} / {t.px}PX
-              </span>
-              <span className="min-w-0 break-words" style={{ fontSize: t.px, lineHeight: 1.05 }}>
-                {t.sample}
-              </span>
-            </div>
+            <TypeRow key={t.token} token={t.token} sample={t.sample} />
           ))}
         </div>
       </Section>
@@ -135,8 +170,8 @@ export function Styleguide() {
         <Section id="sg-radii" title="RADII">
           <div className="flex flex-wrap gap-4">
             {styleguide.radii.map((r) => (
-              <Cell key={r.token} label={`${r.token} / ${r.px}PX`}>
-                <span className="block h-20 w-24 border-2 border-ph" style={{ borderRadius: r.px }} aria-hidden="true" />
+              <Cell key={r.token} label={r.token}>
+                <span className="block h-20 w-24 border-2 border-ph" style={{ borderRadius: `var(--${r.token})` }} aria-hidden="true" />
               </Cell>
             ))}
           </div>
@@ -281,9 +316,9 @@ export function Styleguide() {
         </Section>
       </div>
 
-      <Section id="sg-art" title={`ASCII ART / ${ARTS.length} RASTERS`}>
+      <Section id="sg-art" title={`ASCII ART / ${ART_KEYS.length} RASTERS`}>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {ARTS.map((a) => (
+          {ART_KEYS.map((a) => (
             <Cell key={a} label={a.toUpperCase()}>
               <AsciiArt art={a} label={`${a} illustration`} />
             </Cell>

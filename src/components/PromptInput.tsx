@@ -1,6 +1,5 @@
 import { forwardRef, useId, useState, type KeyboardEvent } from 'react'
 
-import { prompt } from '../content'
 import { cx } from '../lib/cx'
 import { Button, type ForceState } from './Button'
 
@@ -15,12 +14,30 @@ type Props = {
   force?: ForceState
   /** Accessible name for the form landmark; defaults to the kit's name. */
   ariaLabel?: string
+  /** Visible prompt label, e.g. "YOU". */
+  label?: string
+  placeholder?: string
+  send?: string
   className?: string
 }
 
 /** "YOU >" command line with a dotted baseline and a SEND key. */
 export const PromptInput = forwardRef<HTMLInputElement, Props>(function PromptInput(
-  { value, onChange, onSubmit, onKeyDown, busy, disabled, error, force, ariaLabel = 'Terminal prompt', className },
+  {
+    value,
+    onChange,
+    onSubmit,
+    onKeyDown,
+    busy,
+    disabled,
+    error,
+    force,
+    ariaLabel = 'Terminal prompt',
+    label = 'YOU',
+    placeholder = 'type a command',
+    send = 'SEND',
+    className,
+  },
   ref,
 ) {
   const id = useId()
@@ -35,13 +52,13 @@ export const PromptInput = forwardRef<HTMLInputElement, Props>(function PromptIn
         if (!busy && !disabled) onSubmit()
       }}
     >
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <label htmlFor={id} className="shrink-0 text-lead">
-          {prompt.label} <span aria-hidden="true">{'›'}</span>
+          {label} <span aria-hidden="true">{'›'}</span>
         </label>
         <div
           className={cx(
-            'relative flex min-h-11 min-w-0 flex-1 items-center border-b-[3px] border-dotted',
+            'relative flex min-h-11 min-w-[9rem] flex-1 items-center border-b-[3px] border-dotted',
             error ? 'border-ph' : focused || force === 'focus' ? 'border-ph-dim' : 'border-ph-faint',
           )}
         >
@@ -61,7 +78,7 @@ export const PromptInput = forwardRef<HTMLInputElement, Props>(function PromptIn
             enterKeyHint="send"
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? `${id}-err` : undefined}
-            placeholder={prompt.placeholder}
+            placeholder={placeholder}
             data-force={force}
             className={cx(
               'h-11 w-full min-w-0 bg-transparent pl-[1.1em] text-lead text-ph caret-[var(--ph)] placeholder:text-ph-dim',
@@ -69,8 +86,8 @@ export const PromptInput = forwardRef<HTMLInputElement, Props>(function PromptIn
             )}
           />
         </div>
-        <Button type="submit" variant="fill" size="sm" loading={busy} disabled={disabled} force={force === 'focus' ? undefined : force} className="shrink-0 px-4">
-          {prompt.send} <span aria-hidden="true">{'↵'}</span>
+        <Button type="submit" variant="fill" size="sm" loading={busy} disabled={disabled} force={force === 'focus' ? undefined : force} className="ml-auto shrink-0 px-4">
+          {send} <span aria-hidden="true">{'↵'}</span>
         </Button>
       </div>
       {error && (

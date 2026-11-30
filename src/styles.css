@@ -74,8 +74,6 @@
   --shadow-tube: 0 0 0 2px #050302, 0 0 60px 8px var(--ph-glow-soft), inset 0 0 120px rgb(0 0 0 / 0.85);
 
   --ease-crt: cubic-bezier(0.2, 0.7, 0.1, 1);
-  --duration-blip: 120ms;
-  --duration-swap: 260ms;
 
   --animate-blink: blink 1.06s steps(1) infinite;
   --animate-flicker: flicker 5s steps(1) infinite;
@@ -133,11 +131,6 @@ body {
 .phosphor {
   text-shadow: 0 0 1px var(--ph), 0 0 6px var(--ph-glow), 0 0 16px var(--ph-glow-soft);
 }
-.phosphor .ink,
-.ink {
-  text-shadow: none;
-}
-
 /* The tube: curved glass, vignette, scanlines and a slow bright band. */
 .tube {
   position: relative;

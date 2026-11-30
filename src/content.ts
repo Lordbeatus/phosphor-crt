@@ -3,6 +3,10 @@
 // find the placeholder identity. The document title and description in
 // index.html are the one exception, and are called out in the README.
 
+import type { ArtKey } from './lib/ascii'
+
+export type { ArtKey }
+
 export const person = {
   name: 'JANE DOE',
   role: 'FULL-STACK DEVELOPER',
@@ -26,8 +30,6 @@ export const banner = {
     `${person.status}. ${person.locationNote}.`,
   ],
 }
-
-export type ArtKey = 'cloud' | 'together' | 'apps' | 'key' | 'display' | 'terminal' | 'person' | 'layers' | 'mail'
 
 export type SectionId = 'work' | 'about' | 'stack' | 'contact'
 
@@ -99,7 +101,7 @@ export const sections: Section[] = [
 ]
 
 export const menu = {
-  title: 'INDEX / 4 SECTIONS',
+  title: (count: number) => `INDEX / ${count} SECTIONS`,
   keyboardReady: 'KEYBOARD READY',
   keyboardHint: '↑↓←→ SELECT / ↵ OPEN',
   readSection: 'READ THIS SECTION',
@@ -227,7 +229,7 @@ const actionShortcuts: Shortcut[] = prompt.actions.map((a) => ({
 
 export const shortcuts: Shortcut[] = [
   { keys: ['↑', '↓'], label: 'SELECT A SECTION', scope: 'SECTIONS' },
-  { keys: ['1', '-', '4'], label: 'JUMP TO A SECTION', scope: 'SECTIONS' },
+  { keys: ['1', '-', String(sections.length)], label: 'JUMP TO A SECTION', scope: 'SECTIONS' },
   { keys: ['↵'], label: 'OPEN THE SELECTED SECTION', scope: 'SECTIONS' },
   { keys: ['U'], label: 'READ THIS SECTION', scope: 'SECTIONS' },
   ...actionShortcuts,
@@ -240,20 +242,19 @@ export const shortcuts: Shortcut[] = [
   { keys: ['ESC'], label: 'CLOSE AN OVERLAY', scope: 'ANYWHERE' },
 ]
 
-export type Phosphor = 'orange' | 'amber' | 'green'
-export const phosphors: { id: Phosphor; label: string }[] = [
+export const phosphors = [
   { id: 'orange', label: 'ORANGE' },
   { id: 'amber', label: 'AMBER' },
   { id: 'green', label: 'GREEN' },
-]
+] as const
 
-// Mirrors the tokens in src/styles.css, for the #styleguide page.
+// Adding an entry above is enough to widen this type; the palette itself lives
+// only in src/styles.css.
+export type Phosphor = (typeof phosphors)[number]['id']
+
+// Labels for the live specimens on #styleguide. The values themselves are read
+// from the CSS, never copied here.
 export const styleguide = {
-  palettes: {
-    orange: { ph: '#ff9f2e', 'ph-dim': '#e08a2a', 'ph-faint': '#8a5418', 'ph-ink': '#1c0900', glass: '#0d0703', 'glass-2': '#170b04' },
-    amber: { ph: '#ffc23d', 'ph-dim': '#d9a133', 'ph-faint': '#7d5c17', 'ph-ink': '#1d1300', glass: '#0c0903', 'glass-2': '#161005' },
-    green: { ph: '#5cff86', 'ph-dim': '#45c967', 'ph-faint': '#1f6b33', 'ph-ink': '#021a08', glass: '#030a05', 'glass-2': '#061309' },
-  } as Record<Phosphor, Record<string, string>>,
   swatchNotes: {
     ph: 'TEXT, FILLS, LIT BARS',
     'ph-dim': 'SECONDARY TEXT (AA)',
@@ -263,18 +264,14 @@ export const styleguide = {
     'glass-2': 'TUBE CENTRE GLOW',
   } as Record<string, string>,
   type: [
-    { token: 'text-display', px: 56, sample: 'OPEN TO WORK' },
-    { token: 'text-title', px: 34, sample: 'SELECTED WORK' },
-    { token: 'text-lead', px: 24, sample: 'BROWSER TO DATABASE. DESIGN TO DEPLOY.' },
-    { token: 'text-body', px: 20, sample: 'THREE THINGS I BUILT, AND STILL STAND BEHIND.' },
-    { token: 'text-micro', px: 16, sample: 'CRT PORTFOLIO / ONE TUBE' },
+    { token: 'text-display', sample: 'OPEN TO WORK' },
+    { token: 'text-title', sample: 'SELECTED WORK' },
+    { token: 'text-lead', sample: 'BROWSER TO DATABASE. DESIGN TO DEPLOY.' },
+    { token: 'text-body', sample: 'THREE THINGS I BUILT, AND STILL STAND BEHIND.' },
+    { token: 'text-micro', sample: 'CRT PORTFOLIO / ONE TUBE' },
   ],
   spacing: [4, 8, 12, 16, 20, 24, 32, 40, 56],
-  radii: [
-    { token: 'radius-chip', px: 2 },
-    { token: 'radius-tube-sm', px: 22 },
-    { token: 'radius-tube', px: 48 },
-  ],
+  radii: [{ token: 'radius-chip' }, { token: 'radius-tube-sm' }, { token: 'radius-tube' }],
   shadows: [
     { token: 'shadow-glow-sm', note: 'LIT BARS, TAGS' },
     { token: 'shadow-glow', note: 'BANNER, HOVERED FILLS, FOCUS' },

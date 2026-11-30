@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import type { ArtKey } from '../content'
-import { ARTS } from '../lib/ascii'
+import { ARTS, type ArtKey } from '../lib/ascii'
 import { cx } from '../lib/cx'
 import { useReducedMotion } from '../lib/motion'
 import { useTerminal } from '../lib/terminal'
