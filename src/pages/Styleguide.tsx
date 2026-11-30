@@ -20,10 +20,11 @@ import { Segmented } from '../components/Segmented'
 import { Spinner } from '../components/Spinner'
 import { Tag } from '../components/Tag'
 import { TextLink } from '../components/TextLink'
-import { banner, phosphors, styleguide, type Phosphor } from '../content'
+import { banner, phosphors, type Phosphor } from '../content'
 import { ARTS, type ArtKey } from '../lib/ascii'
 import { useTerminal } from '../lib/terminal'
 import { useTitle } from '../lib/useTitle'
+import { styleguide } from './styleguideData'
 
 const STATES = [
   { label: 'DEFAULT' },
@@ -124,7 +125,7 @@ export function Styleguide() {
         intro="EVERY TOKEN AND COMPONENT, RENDERED BY THE REAL COMPONENTS. HOVER, FOCUS AND PRESSED ARE PINNED WITH DATA-FORCE."
       />
 
-      <Section id="sg-color" title="COLOUR / 3 PHOSPHORS">
+      <Section id="sg-color" title={`COLOUR / ${phosphors.length} PHOSPHORS`}>
         <p className="m-0 text-body text-ph-dim">
           EACH PHOSPHOR IS A THEME, SWITCHED WITH [C] OR <code>data-phosphor</code>. PH-FAINT NEVER CARRIES TEXT.
         </p>
@@ -197,7 +198,7 @@ export function Styleguide() {
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {styleguide.motion.map((m) => (
-            <Cell key={m.token} label={`${m.token} / ${m.value}`}>
+            <Cell key={m.token} label={m.token}>
               <div key={`${m.token}-${replay}`} className="relative flex h-20 w-full items-center justify-center overflow-hidden border-2 border-ph-faint">
                 {m.token === 'animate-power-on' && <span className="power-on block h-10 w-3/4 bg-ph" style={{ animation: 'var(--animate-power-on)' }} />}
                 {m.token === 'animate-row-in' && <span className="row-in text-lead">READY.</span>}

@@ -35,7 +35,7 @@ type Entry = { id: number; input: string }
 
 const SESSION_KEY = 'phosphor.session'
 const MAX_ENTRIES = 40
-const EMAIL = links.find((l) => l.label === 'EMAIL')?.href ?? links[0].href
+const EMAIL = `mailto:${person.email}`
 
 const actionClass =
   'focus-ring flex min-h-10 items-center justify-between gap-2 px-2 text-body leading-none hover:bg-ph-ink/15 focus-visible:!outline-ph-ink md:min-h-[26px]'
@@ -55,6 +55,7 @@ export function Home() {
   const inputRef = useRef<HTMLInputElement>(null)
   const logRef = useRef<HTMLDivElement>(null)
   const section = sections[index]
+  const number = String(index + 1).padStart(2, '0')
   const project = projectId ? projects.find((p) => p.id === projectId) : undefined
 
   useEffect(() => save(SESSION_KEY, entries.slice(-MAX_ENTRIES)), [entries])
@@ -64,10 +65,16 @@ export function Home() {
   }, [entries, view])
 
   const copyEmail = useCallback(() => {
-    navigator.clipboard
-      .writeText(person.email)
-      .then(() => term.notify('EMAIL COPIED'))
-      .catch(() => term.notify(`EMAIL: ${person.email}`))
+    const fallback = () => term.notify(`EMAIL: ${person.email}`)
+    try {
+      navigator.clipboard
+        .writeText(person.email)
+        .then(() => term.notify('EMAIL COPIED'))
+        .catch(fallback)
+    } catch {
+      // No clipboard API (insecure context, blocked storage): show the address.
+      fallback()
+    }
   }, [term])
 
   const run = useCallback(
@@ -195,14 +202,14 @@ export function Home() {
         {/* Left: the selected section, or the session log once you type. */}
         <section aria-labelledby="section-kicker" className="flex min-w-0 flex-col">
           <Leader className="text-body">
-            <span id="section-kicker">{view === 'section' ? section.kicker : prompt.sessionTitle}</span>
+            <span id="section-kicker">{view === 'section' ? `SECTION ${number} / ${section.kicker}` : prompt.sessionTitle}</span>
           </Leader>
           {view === 'section' ? (
             <>
               <p className="m-0 text-body" aria-live="polite">
                 {section.headline}
               </p>
-              <p className="m-0 text-body">{section.route}</p>
+              <p className="m-0 text-body">{`[ ${number} / ${section.route} ]`}</p>
               {section.id === 'work' ? (
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                   <div className="flex h-[clamp(175px,20vw,290px)] flex-1 items-center justify-center">
@@ -410,11 +417,12 @@ function LegendRow({ label, k, enter, onClick }: { label: string; k: string; ent
 
 function SectionBody({ index, onOpenProject }: { index: number; onOpenProject: (id: string) => void }) {
   const s = sections[index]
+  const number = String(index + 1).padStart(2, '0')
   return (
     <div className="flex flex-col gap-4">
       <div>
         <p className="m-0 text-lead">{s.headline}</p>
-        <p className="m-0 mt-1 text-body text-ph-dim">{s.route}</p>
+        <p className="m-0 mt-1 text-body text-ph-dim">{`[ ${number} / ${s.route} ]`}</p>
       </div>
 
       {s.id === 'work' && (

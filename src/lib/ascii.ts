@@ -3,8 +3,8 @@
 // (cells with an outside neighbour) with another. Cells are about twice as tall
 // as they are wide, so circles squash x by half.
 
-export const ART_COLS = 46
-export const ART_ROWS = 19
+const ART_COLS = 46
+const ART_ROWS = 19
 
 type Pred = (x: number, y: number) => boolean
 type Layer = { inside: Pred; fill: string; edge?: string }
@@ -66,8 +66,6 @@ export const stroke =
     const cells = new Set(line(a, b).map(([x, y]) => `${x},${y}`))
     return (x, y) => cells.has(`${x},${y}`)
   }
-
-export type Art = { rows: string[]; path: [number, number][] }
 
 /** Every art that exists in ARTS; adding one here names it for content.ts. */
 export type ArtKey = keyof typeof ARTS

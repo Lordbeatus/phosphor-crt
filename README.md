@@ -25,8 +25,8 @@ Node works too: `npm install`, `npm run dev`, `npm run build`.
 - `src/content.ts` — the persona, banner, four sections, three projects, stack,
   contact links and prompt copy. Start here.
 - `src/styles.css` — the design tokens: three phosphors (`data-phosphor`),
-  tube glass, scanlines, dotted leaders, type scale, motion. Add a phosphor by
-  adding one block of `--ph*` variables.
+  tube glass, scanlines, dotted leaders, type scale, motion. The palette lives
+  here; a fourth phosphor also needs one entry in `phosphors` (step 3).
 - `src/components/` — the kit: `Frame`, `Tube`, `Banner`, `Button`, `Panel`,
   `Tag`, `Field`, `Leader`, `KeyCap`, `MenuItem`, `PageHeader`, `PromptInput`,
   `Segmented`, `Modal`, `Accordion`, `CodeBlock`, `Empty`, `Spinner`, `Logo`,
@@ -43,7 +43,8 @@ Node works too: `npm install`, `npm run dev`, `npm run build`.
 - `src/pages/Home.tsx` — the portfolio: section carousel, index, prompt, modals.
 - `src/pages/Styleguide.tsx` — every token and component at `#styleguide`. The
   specimens use the real utilities and variables; colour hexes and font sizes
-  are measured from the page, not duplicated in TypeScript.
+  are measured from the page, not duplicated in TypeScript. Its specimen copy
+  is in `src/pages/styleguideData.ts`, out of the portfolio's content.
 
 ## Make it yours
 
@@ -51,9 +52,9 @@ Node works too: `npm install`, `npm run dev`, `npm run build`.
    (`JANE DOE`), the banner, four sections, three projects, the stack, the
    contact links and the prompt intro. Search for `JANE` and replace it. Replace
    every `https://example.com` with a real URL. Then set the document title and
-   description in `index.html` (the only copy outside `content.ts`) and swap
-   `public/favicon.svg`. `person.email` is the single address: the CONTACT
-   section builds its `mailto:` from it and the `email` command copies it.
+   description in `index.html` (page metadata cannot come from `content.ts`) and
+   swap `public/favicon.svg`. `person.email` is the single address: the CONTACT
+   section, the prompt's EMAIL link and the `email` command all use it.
 2. **Projects.** Each entry in `projects` has an `id` used by `open <id>`, plus
    `live` and `code` links. Add or remove entries; the work list, modals and
    commands all read from the same array.
