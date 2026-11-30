@@ -1,0 +1,102 @@
+# Phosphor CRT
+
+A retro terminal style for React, and a portfolio already built with it.
+One orange CRT tube: curved glass, scanlines, ASCII illustrations, dotted
+leaders and a prompt that actually works. Change the words in one file and the
+tube is yours.
+
+The whole thing is static — no server, no database, no tracking. The prompt runs
+in the browser and remembers the last session in `localStorage`.
+
+## Run it
+
+```sh
+bun install
+bun run dev        # http://127.0.0.1:5477
+bun run build      # static site in dist/
+bun run typecheck
+```
+
+Node works too: `npm install`, `npm run dev`, `npm run build`.
+
+## What is in the box
+
+- `src/content.ts` — every name, section, project, link and command. Start here.
+- `src/styles.css` — the design tokens: three phosphors (`data-phosphor`),
+  tube glass, scanlines, dotted leaders, type scale, motion. Add a phosphor by
+  adding one block of `--ph*` variables.
+- `src/components/` — the kit: `Frame`, `Tube`, `Banner`, `Button`, `Panel`,
+  `Tag`, `Field`, `Leader`, `KeyCap`, `MenuItem`, `PageHeader`, `PromptInput`,
+  `Segmented`, `Modal`, `Accordion`, `CodeBlock`, `Empty`, `Spinner`, `Logo`,
+  `Toast` and the ASCII `AsciiArt`.
+- `src/lib/ascii.ts` — the ASCII illustrations, rasterised from circles, rings,
+  rectangles and lines on a 46 × 19 character grid. Add an art here and give it
+  a name in `ArtKey`.
+- `src/lib/commands.tsx` — the prompt: `parse`, side effects and the output log.
+- `src/pages/Home.tsx` — the portfolio: section carousel, index, prompt, modals.
+- `src/pages/Styleguide.tsx` — every token and component, live, at `#styleguide`.
+
+## Make it yours
+
+1. **Words and links.** `src/content.ts` holds the placeholder persona
+   (`JANE DOE`), the banner, four sections, three projects, the stack, the
+   contact links and the prompt intro. Search for `JANE` and replace it. Replace
+   every `https://example.com` with a real URL.
+2. **Projects.** Each entry in `projects` has an `id` used by `open <id>`, plus
+   `live` and `code` links. Add or remove entries; the work list, modals and
+   commands all read from the same array.
+3. **Colour.** Each phosphor is a block in `src/styles.css` and an entry in
+   `phosphors` in `src/content.ts`. The three that ship are orange, amber and
+   green. Press `C` to cycle them.
+4. **The mark.** `src/components/Logo.tsx` is a 10 × 10 pixel bitmap. Swap the
+   `PATTERN` rows for your own glyph, or drop the component.
+5. **Illustrations.** `src/lib/ascii.ts` exposes `circle`, `ring`, `rect`, `rows`,
+   `union`, `stroke` and `line`, then rasterises a stack of them. The four
+   portfolio arts are `terminal`, `person`, `layers` and `mail`; five extras are
+   included for reuse.
+6. **Prompt commands.** Add a name to `commands` in `src/content.ts`, handle it in
+   `effect` / `Output` in `src/lib/commands.tsx`, and (optionally) a key in
+   `src/pages/Home.tsx`.
+
+## Keyboard
+
+`↑↓←→` select a section · `1`–`4` jump to one · `↵` open it · `U` read it
+`W` `A` `S` work / about / stack · `/` focus the prompt · `↑↓` recall commands
+`Esc` leave the prompt or close an overlay · `C` cycle colour · `F` scanlines
+and flicker on/off · `?` every shortcut
+
+## The prompt
+
+`help` · `whoami` · `work` · `about` · `stack` · `contact` · `open loop` ·
+`email` · `color [orange|amber|green]` · `fx [on|off]` · `shortcuts` · `clear`
+
+The terminal is deliberately not a chatbot: unknown commands answer with
+`COMMAND NOT FOUND`, and a free-text sentence gets a nudge back to `help`.
+
+## Accessibility and motion
+
+Text uses `--ph` / `--ph-dim` on the glass and passes AA; `--ph-faint` is for
+rules and leaders only, never text. Every control has a visible focus ring, the
+modal traps and restores focus, and the page has a skip link. Scanline drift,
+flicker and the travelling signal are decoration: `F` turns them off, and
+`prefers-reduced-motion` keeps them off automatically.
+
+## Deploy
+
+`bun run build` writes a fully static site to `dist/`. Upload that folder to any
+static host — GitHub Pages, Cloudflare Pages, Netlify, S3 — with no server
+configuration. Asset paths are relative, so a project page under
+`/your-repo/` works without changing the Vite `base`.
+
+## Using this as a template
+
+The repository is marked as a template on GitHub: press **Use this template**
+→ **Create a new repository**, or:
+
+```sh
+gh repo create my-portfolio --template Lordbeatus/phosphor-crt --public --clone
+```
+
+The style itself is only CSS variables and React components; lift
+`src/styles.css` and the pieces of `src/components/` you need into any other
+project.
