@@ -1,15 +1,12 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
-import { BOOT_MS, ZOOM_MS } from '../lib/crtTiming'
+import { BOOT_MS, READY_TIMEOUT_MS, ZOOM_MS } from '../lib/crtTiming'
 import { useReducedMotion } from '../lib/motion'
 
 // Three.js and the model wait for the intro, so the rest of the site never pays
 // for the renderer (and returning visitors never download it at all).
 const CrtModel = lazy(() => import('./CrtModel').then((m) => ({ default: m.CrtModel })))
-
-/** How long the intro waits for the model before opening the site anyway. */
-const READY_TIMEOUT_MS = 12000
 
 /**
  * The intro: the glTF CRT from public/models, powering on and booting the
@@ -94,11 +91,26 @@ export function CrtIntro({ onDone }: { onDone: () => void }) {
   }, [finish, reduced, modelMode])
 
   // A model that never reports a frame (a stalled download, a lost WebGL
-  // context) must not strand the intro on an empty room: open the site.
+  // context) must not strand the intro on an empty room: open the site. The
+  // deadline only runs while the page is on screen, so a tab waiting in the
+  // background keeps its intro for when it is opened.
   useEffect(() => {
     if (reduced || modelMode !== 'waiting') return
-    const timer = window.setTimeout(finish, READY_TIMEOUT_MS)
-    return () => window.clearTimeout(timer)
+    let timer = 0
+    const arm = () => {
+      if (document.hidden) return
+      timer = window.setTimeout(finish, READY_TIMEOUT_MS)
+    }
+    const onVisibility = () => {
+      window.clearTimeout(timer)
+      arm()
+    }
+    arm()
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      window.clearTimeout(timer)
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
   }, [finish, reduced, modelMode])
 
   return createPortal(

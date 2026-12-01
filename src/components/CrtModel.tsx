@@ -455,6 +455,7 @@ export function CrtModel({ phase, staticMode = false, onReady, onError }: Props)
     let screenUniforms: { uWarp: { value: number }; uGlass: { value: number } } | null = null
     let bootAt = 0
     let booted = false
+    let ready = false
     let zoomAt: number | null = null
     let baseY = 0
     let lastScreen = 0
@@ -536,6 +537,12 @@ export function CrtModel({ phase, staticMode = false, onReady, onError }: Props)
       }
 
       renderer.render(scene, camera)
+      if (!ready && surface) {
+        // The first painted frame starts everything: the intro's camera clock
+        // and the screen's own boot share this event, so they cannot drift.
+        ready = true
+        readyRef.current()
+      }
       raf = requestAnimationFrame(frame)
     }
 
@@ -678,11 +685,6 @@ export function CrtModel({ phase, staticMode = false, onReady, onError }: Props)
           resize()
           camera.position.copy(startCam)
           camera.lookAt(0, 0, 0)
-          // Paint one frame before announcing readiness, so the canvas fade-in
-          // never reveals an empty tube. Waiting for the rAF loop instead would
-          // strand the intro in a background tab, where rAF never runs.
-          renderer.render(scene, camera)
-          readyRef.current()
         } catch {
           errorRef.current()
         }

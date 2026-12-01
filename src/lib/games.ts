@@ -1,8 +1,7 @@
 // Shared canvas plumbing for the arcade cabinets. The games are drawn at a
 // fixed internal size and stretched by CSS, so they stay crisp and cheap.
 
-import { readPalette } from './palette'
-import type { ThemeColors } from './palette'
+import { readPalette, type ThemeColors } from './palette'
 
 // The cabinets only need the phosphor and the glass; the 3D screen reads the
 // same helper (and two more shades), so there is one source for both.
