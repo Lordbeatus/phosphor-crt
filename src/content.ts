@@ -119,6 +119,8 @@ export type Project = {
   stack: string[]
   live: string
   code: string
+  /** Local screenshot, relative to public/. Swap these placeholder shots for real ones. */
+  shot: { src: string; alt: string; note?: string }
 }
 
 export const projects: Project[] = [
@@ -135,6 +137,11 @@ export const projects: Project[] = [
     stack: ['REACT', 'TYPESCRIPT', 'INDEXEDDB'],
     live: 'https://example.com',
     code: 'https://example.com',
+    shot: {
+      src: 'images/loop.jpg',
+      alt: 'Placeholder screen for LOOP: an orange progress ring, a seven-bar week chart and three habit rows.',
+      note: 'PLACEHOLDER SHOT',
+    },
   },
   {
     id: 'shelf',
@@ -149,6 +156,11 @@ export const projects: Project[] = [
     stack: ['TYPESCRIPT', 'WEB WORKERS', 'SQLITE'],
     live: 'https://example.com',
     code: 'https://example.com',
+    shot: {
+      src: 'images/shelf.jpg',
+      alt: 'Placeholder screen for SHELF: a search field over a grid of black-and-white zine covers with orange frames.',
+      note: 'PLACEHOLDER SHOT',
+    },
   },
   {
     id: 'night-shift',
@@ -163,6 +175,11 @@ export const projects: Project[] = [
     stack: ['ASTRO', 'JSON', 'CDN'],
     live: 'https://example.com',
     code: 'https://example.com',
+    shot: {
+      src: 'images/night-shift.jpg',
+      alt: 'Placeholder screen for NIGHT SHIFT: a dark status dashboard with a glowing orange line chart and an incident log.',
+      note: 'PLACEHOLDER SHOT',
+    },
   },
 ]
 
@@ -202,9 +219,12 @@ export const prompt = {
   back: 'BACK TO SECTIONS',
   clear: 'CLEAR',
   emptyHint: 'NOTHING TO SEND. TYPE HELP TO LIST COMMANDS.',
+  hiddenHint: 'NOT EVERY COMMAND IS LISTED.',
 }
 
-export const commands: { name: string; usage?: string; text: string }[] = [
+export type Command = { name: string; usage?: string; text: string; hidden?: boolean }
+
+export const commands: Command[] = [
   { name: 'help', text: 'list commands' },
   { name: 'whoami', text: 'the short version' },
   { name: 'work', text: 'selected projects' },
@@ -216,7 +236,13 @@ export const commands: { name: string; usage?: string; text: string }[] = [
   { name: 'color', usage: 'color [name]', text: 'change the phosphor' },
   { name: 'fx', usage: 'fx [on|off]', text: 'scanlines and flicker' },
   { name: 'shortcuts', text: 'show every key' },
+  { name: 'intro', text: 'replay the crt intro' },
   { name: 'clear', text: 'clear the session' },
+  // Hidden commands. The help footer hints that they exist; the footer's COIN
+  // button, the Konami code and a lucky guess are the other ways in.
+  { name: 'arcade', hidden: true, text: 'open the arcade' },
+  { name: 'snake', hidden: true, text: 'play snake' },
+  { name: 'pong', hidden: true, text: 'play pong' },
 ]
 
 export type Shortcut = { keys: string[]; label: string; scope: 'ANYWHERE' | 'SECTIONS' | 'PROMPT' }

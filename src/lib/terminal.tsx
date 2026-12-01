@@ -8,6 +8,7 @@ import { load, save } from './storage'
 // data-phosphor / data-fx so CSS does the rest.
 
 type Overlay = 'shortcuts' | 'signal' | null
+export type ArcadeGame = 'snake' | 'pong'
 
 type TerminalState = {
   phosphor: Phosphor
@@ -19,6 +20,12 @@ type TerminalState = {
   openOverlay: (o: Overlay) => void
   toast: string | null
   notify: (text: string) => void
+  /** Bumped to replay the CRT intro; the shell listens for changes. */
+  introNonce: number
+  replayIntro: () => void
+  /** Which cabinet sits on screen, or null when the arcade is closed. */
+  arcade: ArcadeGame | null
+  openArcade: (game?: ArcadeGame | null) => void
 }
 
 const Ctx = createContext<TerminalState | null>(null)
@@ -31,6 +38,8 @@ export function TerminalProvider({ children }: { children: ReactNode }) {
   const [fx, setFxState] = useState<boolean>(() => load('phosphor.fx', true))
   const [overlay, setOverlay] = useState<Overlay>(null)
   const [toast, setToast] = useState<string | null>(null)
+  const [introNonce, setIntroNonce] = useState(0)
+  const [arcade, setArcade] = useState<ArcadeGame | null>(null)
   const timer = useRef<number | undefined>(undefined)
 
   useEffect(() => {
@@ -69,10 +78,26 @@ export function TerminalProvider({ children }: { children: ReactNode }) {
     },
     [notify],
   )
+  const replayIntro = useCallback(() => setIntroNonce((n) => n + 1), [])
+  const openArcade = useCallback((game: ArcadeGame | null = 'snake') => setArcade(game), [])
 
   const value = useMemo(
-    () => ({ phosphor, setPhosphor, cyclePhosphor, fx, setFx, overlay, openOverlay: setOverlay, toast, notify }),
-    [phosphor, setPhosphor, cyclePhosphor, fx, setFx, overlay, toast, notify],
+    () => ({
+      phosphor,
+      setPhosphor,
+      cyclePhosphor,
+      fx,
+      setFx,
+      overlay,
+      openOverlay: setOverlay,
+      toast,
+      notify,
+      introNonce,
+      replayIntro,
+      arcade,
+      openArcade,
+    }),
+    [phosphor, setPhosphor, cyclePhosphor, fx, setFx, overlay, toast, notify, introNonce, replayIntro, arcade, openArcade],
   )
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

@@ -28,7 +28,9 @@ export function Modal({ open, onClose, title, children, footer, wide }: Props) {
     if (!open) return
     const opener = document.activeElement as HTMLElement | null
     const root = box.current
-    const first = root?.querySelector<HTMLElement>(FOCUSABLE)
+    // A dialog can nominate its own first stop (an arcade screen, say); otherwise
+    // start on the first control.
+    const first = root?.querySelector<HTMLElement>('[data-autofocus]') ?? root?.querySelector<HTMLElement>(FOCUSABLE)
     first?.focus()
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {

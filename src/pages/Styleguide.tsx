@@ -122,7 +122,7 @@ export function Styleguide() {
       <PageHeader
         kicker="STYLEGUIDE / THE TUBE'S PARTS"
         title="DESIGN SYSTEM"
-        intro="EVERY TOKEN AND COMPONENT, RENDERED BY THE REAL COMPONENTS. HOVER, FOCUS AND PRESSED ARE PINNED WITH DATA-FORCE."
+        intro="EVERY CORE TOKEN AND COMPONENT, RENDERED BY THE REAL COMPONENTS. HOVER, FOCUS AND PRESSED ARE PINNED WITH DATA-FORCE."
       />
 
       <Section id="sg-color" title={`COLOUR / ${phosphors.length} PHOSPHORS`}>

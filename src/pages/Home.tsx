@@ -10,6 +10,7 @@ import { Logo } from '../components/Logo'
 import { MenuItem } from '../components/MenuItem'
 import { Modal } from '../components/Modal'
 import { PromptInput } from '../components/PromptInput'
+import { Shot } from '../components/Shot'
 import { Tag } from '../components/Tag'
 import { TextLink } from '../components/TextLink'
 import {
@@ -25,6 +26,7 @@ import {
   stackGroups,
   type Project,
 } from '../content'
+import { asset } from '../lib/assets'
 import { Output, effect, parse } from '../lib/commands'
 import { isTypingTarget, overlayOpen } from '../lib/motion'
 import { load, save } from '../lib/storage'
@@ -95,6 +97,8 @@ export function Home() {
         openProject: setProjectId,
         copyEmail,
         openShortcuts: () => term.openOverlay('shortcuts'),
+        replayIntro: term.replayIntro,
+        openArcade: term.openArcade,
         clear: () => {
           setEntries([])
           setView('section')
@@ -221,13 +225,26 @@ export function Home() {
                         key={p.id}
                         type="button"
                         onClick={() => setProjectId(p.id)}
-                        className="focus-ring flex min-h-9 items-end gap-2 text-left hover:bg-ph/15"
+                        className="focus-ring group flex min-h-9 items-center gap-2 text-left hover:bg-ph/15"
                       >
-                        <span className="min-w-0">
-                          {String(i + 1).padStart(2, '0')} {p.name}
+                        <span className="shot-thumb hidden h-8 w-12 shrink-0 overflow-hidden border border-ph-faint bg-glass sm:block">
+                          <img
+                            src={asset(p.shot.src)}
+                            alt=""
+                            width={1248}
+                            height={832}
+                            loading="lazy"
+                            decoding="async"
+                            className="shot-thumb-img h-full w-full object-cover opacity-65 transition-opacity duration-[120ms] group-hover:opacity-100 group-focus-visible:opacity-100"
+                          />
                         </span>
-                        <span className="leader" aria-hidden="true" />
-                        <span className="shrink-0 text-ph-dim">{p.year}</span>
+                        <span className="flex min-w-0 flex-1 items-end gap-2">
+                          <span className="min-w-0">
+                            {String(i + 1).padStart(2, '0')} {p.name}
+                          </span>
+                          <span className="leader" aria-hidden="true" />
+                          <span className="shrink-0 text-ph-dim">{p.year}</span>
+                        </span>
                       </button>
                     ))}
                   </div>
@@ -498,8 +515,16 @@ function SectionBody({ index, onOpenProject }: { index: number; onOpenProject: (
 }
 
 function ProjectBody({ project }: { project: Project }) {
+  const number = String(projects.indexOf(project) + 1).padStart(2, '0')
   return (
     <div className="flex flex-col gap-4">
+      <Shot
+        src={project.shot.src}
+        alt={project.shot.alt}
+        label={`FIG. ${number} / ${project.name}`}
+        note={project.shot.note}
+        eager
+      />
       <div>
         <p className="m-0 text-lead">{project.blurb}</p>
         <p className="m-0 mt-1 text-body text-ph-dim">

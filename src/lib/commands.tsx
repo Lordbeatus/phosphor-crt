@@ -10,6 +10,7 @@ import {
   person,
   phosphors,
   projects,
+  prompt,
   sections,
   stackGroups,
   type Phosphor,
@@ -43,6 +44,8 @@ export type Effects = {
   openProject: (id: string) => void
   copyEmail: () => void
   openShortcuts: () => void
+  replayIntro: () => void
+  openArcade: (game?: 'snake' | 'pong') => void
   clear: () => void
 }
 
@@ -66,6 +69,18 @@ export function effect(p: Parsed, fx: Effects): boolean {
       return true
     case 'shortcuts':
       fx.openShortcuts()
+      return true
+    case 'intro':
+      fx.replayIntro()
+      return true
+    case 'arcade':
+      fx.openArcade()
+      return true
+    case 'snake':
+      fx.openArcade('snake')
+      return true
+    case 'pong':
+      fx.openArcade('pong')
       return true
     case 'clear':
       fx.clear()
@@ -91,12 +106,17 @@ export function Output({ input, onOpenProject }: { input: string; onOpenProject:
   switch (p.name) {
     case 'help':
       return (
-        <div className="grid gap-x-6 sm:grid-cols-2">
-          {commands.map((c) => (
-            <Leader key={c.name} right={<span className="text-ph-dim">{c.text}</span>}>
-              {c.usage ?? c.name}
-            </Leader>
-          ))}
+        <div>
+          <div className="grid gap-x-6 sm:grid-cols-2">
+            {commands
+              .filter((c) => !c.hidden)
+              .map((c) => (
+                <Leader key={c.name} right={<span className="text-ph-dim">{c.text}</span>}>
+                  {c.usage ?? c.name}
+                </Leader>
+              ))}
+          </div>
+          <p className="m-0 mt-2 text-ph-dim">{prompt.hiddenHint}</p>
         </div>
       )
     case 'whoami':
@@ -203,6 +223,14 @@ export function Output({ input, onOpenProject }: { input: string; onOpenProject:
       return <Err>USAGE: fx [on|off]</Err>
     case 'shortcuts':
       return <Dim>SHORTCUT LIST OPENED. PRESS ESC TO CLOSE IT.</Dim>
+    case 'intro':
+      return <Dim>REPLAYING THE CRT INTRO. PRESS ESC TO SKIP IT.</Dim>
+    case 'arcade':
+      return <Dim>INSERT COIN. OPENING THE ARCADE.</Dim>
+    case 'snake':
+      return <Dim>LOADING SNAKE. ARROWS OR WASD TO MOVE, SPACE TO START.</Dim>
+    case 'pong':
+      return <Dim>LOADING PONG. UP / DOWN TO MOVE, SPACE TO SERVE.</Dim>
     default:
       return null
   }

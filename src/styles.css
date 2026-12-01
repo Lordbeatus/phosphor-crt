@@ -285,3 +285,278 @@ summary,
   white-space: nowrap;
   border: 0;
 }
+
+/* Project screens: a small glass monitor around a placeholder image. */
+.shot {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid var(--ph-faint);
+  background: #050302;
+  box-shadow: inset 0 0 40px rgb(0 0 0 / 0.9), 0 0 18px var(--ph-glow-soft);
+}
+.shot-media {
+  position: relative;
+  overflow: hidden;
+}
+.shot-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  /* The placeholder shots are colour; grayscale + a phosphor multiply makes
+     them look like captures from the same tube. */
+  filter: grayscale(1) contrast(1.08) brightness(1.02);
+}
+.shot-media::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: var(--ph);
+  mix-blend-mode: multiply;
+  opacity: 0.9;
+}
+.shot-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 2px, rgb(0 0 0 / 0.25) 2px 3px),
+    radial-gradient(120% 100% at 50% 40%, transparent 55%, rgb(0 0 0 / 0.5) 100%);
+  mix-blend-mode: multiply;
+}
+.shot-scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 28%;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--ph-glow-soft), transparent);
+  opacity: 0.18;
+  animation: shot-scan 7s linear infinite;
+}
+.shot-thumb {
+  position: relative;
+}
+.shot-thumb-img {
+  filter: grayscale(1) contrast(1.08);
+}
+.shot-thumb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--ph);
+  mix-blend-mode: multiply;
+  opacity: 0.9;
+}
+@keyframes shot-scan {
+  from { transform: translateY(-120%); }
+  to { transform: translateY(460%); }
+}
+.shot-cap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  border-top: 2px solid var(--ph-faint);
+  padding: 0.35rem 0.55rem;
+  background: rgb(0 0 0 / 0.35);
+  color: var(--ph-dim);
+  font-size: var(--text-micro);
+  line-height: 1.1;
+}
+.shot-cap span:last-child {
+  letter-spacing: 0.06em;
+  opacity: 0.8;
+}
+:root[data-fx='off'] .shot-scan {
+  display: none;
+}
+
+/* Arcade cabinets: a fixed 480x320 board stretched by CSS. */
+.game-canvas {
+  display: block;
+  width: 100%;
+  max-width: 36rem;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  margin-inline: auto;
+  border: 2px solid var(--ph-faint);
+  background: var(--glass);
+  box-shadow: inset 0 0 50px rgb(0 0 0 / 0.8), 0 0 18px var(--ph-glow-soft);
+  image-rendering: pixelated;
+  touch-action: none;
+}
+.game-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 2.6rem);
+  grid-template-rows: repeat(2, 2.6rem);
+  gap: 0.25rem;
+}
+.game-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.6rem;
+  min-height: 2.6rem;
+  border: 2px solid var(--ph-faint);
+  background: rgb(0 0 0 / 0.3);
+  color: var(--ph);
+  font-family: inherit;
+  font-size: var(--text-body);
+  line-height: 1;
+  user-select: none;
+  touch-action: none;
+}
+.game-key:hover,
+.game-key:active {
+  border-color: var(--ph);
+  background: var(--ph);
+  color: var(--ph-ink);
+}
+.game-key:focus-visible {
+  outline: 2px solid var(--ph);
+  outline-offset: 3px;
+}
+.game-key-up { grid-column: 2; grid-row: 1; }
+.game-key-left { grid-column: 1; grid-row: 2; }
+.game-key-down { grid-column: 2; grid-row: 2; }
+.game-key-right { grid-column: 3; grid-row: 2; }
+
+/*
+  The intro: the glTF CRT from public/models, drawn by CrtModel. The model's
+  screen powers on, boots the portfolio and then warps as the camera pushes
+  through the glass. There is no CSS television behind it; the room, caption
+  and skip button are the only non-3D parts.
+*/
+.crt-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  background: #000;
+}
+/* Keep the model visible through the whole push: the flash and the final cut
+   hand off to the site. Fading the intro here hid the strongest warp. */
+.crt-intro.is-zooming {
+  pointer-events: none;
+}
+.crt-room {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 75% 60% at 50% 55%, #1b1008 0%, #080403 55%, #000 100%);
+  transition: opacity 0.45s ease;
+}
+.crt-intro.is-zooming .crt-room {
+  opacity: 0;
+}
+.crt-floor {
+  position: absolute;
+  left: -30%;
+  right: -30%;
+  bottom: -12%;
+  height: 70%;
+  background-image:
+    linear-gradient(to right, rgb(255 159 46 / 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 159 46 / 0.16) 1px, transparent 1px);
+  background-size: 4rem 2.2rem;
+  transform: perspective(520px) rotateX(72deg);
+  transform-origin: 50% 100%;
+  -webkit-mask-image: linear-gradient(to top, #000 5%, transparent 78%);
+  mask-image: linear-gradient(to top, #000 5%, transparent 78%);
+  opacity: 0.4;
+}
+.crt-haze {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 40% 35% at 50% 52%, var(--ph-glow-soft), transparent 70%);
+  opacity: 0.75;
+}
+
+/* The glTF television. It fades in once the model and its screen have rendered. */
+.crt-model {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.55s ease;
+}
+.crt-model-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.crt-intro.is-model .crt-model {
+  opacity: 1;
+}
+
+.crt-caption {
+  position: absolute;
+  right: 1rem;
+  bottom: 6%;
+  left: 1rem;
+  z-index: 3;
+  margin: 0;
+  color: var(--ph-dim);
+  font-size: clamp(13px, 2vw, 20px);
+  letter-spacing: 0.12em;
+  text-align: center;
+  transition: opacity 0.3s ease;
+}
+.crt-caption > span { color: var(--ph); }
+.crt-skip {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 10;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 2px solid var(--ph-faint);
+  background: rgb(0 0 0 / 0.6);
+  color: var(--ph);
+  font: inherit;
+  font-size: var(--text-body);
+  transition: opacity 0.3s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+.crt-skip:hover {
+  border-color: var(--ph);
+  background: var(--ph);
+  color: var(--ph-ink);
+}
+.crt-intro.is-zooming .crt-caption,
+.crt-intro.is-zooming .crt-skip {
+  opacity: 0;
+}
+.crt-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 46%, var(--ph) 0%, rgb(255 159 46 / 0.35) 30%, transparent 65%);
+  mix-blend-mode: screen;
+}
+.crt-intro.is-zooming .crt-flash {
+  animation: crt-flash 1.45s var(--ease-crt) both;
+}
+@keyframes crt-flash {
+  0%, 45% { opacity: 0; }
+  72% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crt-flash,
+  .shot-scan {
+    animation: none !important;
+  }
+  .crt-intro { transition: none; }
+}
