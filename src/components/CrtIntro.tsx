@@ -60,16 +60,34 @@ export function CrtIntro({ onDone }: { onDone: () => void }) {
 
     let bootTimer = 0
     let finishTimer = 0
+    let onVisible: (() => void) | null = null
     // Start the boot/zoom clock when the model's first frame is actually up, so
     // a slower download does not eat the power-on or the screen's UI.
     if (!reduced && modelMode === 'on') {
-      bootTimer = window.setTimeout(() => setPhase('zoom'), BOOT_MS)
-      finishTimer = window.setTimeout(finish, BOOT_MS + ZOOM_MS)
+      const start = () => {
+        bootTimer = window.setTimeout(() => setPhase('zoom'), BOOT_MS)
+        finishTimer = window.setTimeout(finish, BOOT_MS + ZOOM_MS)
+      }
+      if (document.hidden) {
+        // A tab opened in the background (cmd-click, a restored session) must
+        // not spend the intro unseen: the clock starts when it is on screen.
+        const onShown = () => {
+          if (document.hidden) return
+          document.removeEventListener('visibilitychange', onShown)
+          onVisible = null
+          start()
+        }
+        onVisible = onShown
+        document.addEventListener('visibilitychange', onShown)
+      } else {
+        start()
+      }
     }
 
     return () => {
       document.body.style.overflow = previousOverflow
       document.removeEventListener('keydown', onKey)
+      if (onVisible) document.removeEventListener('visibilitychange', onVisible)
       window.clearTimeout(bootTimer)
       window.clearTimeout(finishTimer)
     }

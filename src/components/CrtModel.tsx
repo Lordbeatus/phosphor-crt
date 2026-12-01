@@ -19,7 +19,6 @@ const BOOT_BLACK = 0.16
 const BOOT_LINE = 0.5
 const BOOT_EXPAND = 0.84
 
-
 type Props = {
   phase: 'boot' | 'zoom'
   /** Reduced motion: draw the finished screen, no boot or camera move. */
@@ -71,7 +70,7 @@ function makeScreen(aspect: number, uv: { x: number; y: number; w: number; h: nu
 
   const font = (size: number) => `${size}px VT323, ui-monospace, monospace`
 
-  const drawBackdrop = () => {
+  const drawScreenBackdrop = () => {
     const bg = ctx.createRadialGradient(W / 2, H * 0.42, H * 0.04, W / 2, H * 0.52, H * 0.86)
     bg.addColorStop(0, colors.glass2)
     bg.addColorStop(0.62, colors.glass)
@@ -341,7 +340,7 @@ function makeScreen(aspect: number, uv: { x: number; y: number; w: number; h: nu
       drawPowerOn(t)
       drawBezel()
     } else {
-      drawBackdrop()
+      drawScreenBackdrop()
 
       const biosAlpha = staticMode ? 0 : 1 - smoothstep(BOOT_UI - 0.34, BOOT_UI - 0.02, t)
       if (biosAlpha > 0) drawBios(t - BOOT_EXPAND, biosAlpha)
@@ -455,6 +454,7 @@ export function CrtModel({ phase, staticMode = false, onReady, onError }: Props)
     let surface: ScreenSurface | null = null
     let screenUniforms: { uWarp: { value: number }; uGlass: { value: number } } | null = null
     let bootAt = 0
+    let booted = false
     let zoomAt: number | null = null
     let baseY = 0
     let lastScreen = 0
@@ -503,6 +503,12 @@ export function CrtModel({ phase, staticMode = false, onReady, onError }: Props)
     const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
     const frame = (now: number) => {
       if (disposed) return
+      if (!booted) {
+        // Start the power-on on the first frame the page actually paints: a tab
+        // opened in the background still gets the whole boot when it is shown.
+        booted = true
+        bootAt = now
+      }
       if (!staticMode && phaseRef.current === 'zoom' && zoomAt === null) zoomAt = now
       if (zoomAt !== null) {
         const t = Math.min(1, (now - zoomAt) / ZOOM_MS)
@@ -666,8 +672,9 @@ export function CrtModel({ phase, staticMode = false, onReady, onError }: Props)
           screenLight.position.z += 0.16
           scene.add(screenLight)
 
-          bootAt = performance.now()
-          surface.draw(bootAt, bootAt, staticMode, isCloseUp())
+          // The screen stays dark until the first painted frame sets bootAt;
+          // drawing the finished screen into a hidden tab would waste it.
+          surface.draw(0, 0, staticMode, isCloseUp())
           resize()
           camera.position.copy(startCam)
           camera.lookAt(0, 0, 0)

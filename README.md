@@ -98,7 +98,8 @@ Node works too: `npm install`, `npm run dev`, `npm run build`.
    generated from that list, so nothing else needs editing.
 7. **The intro.** Plays once per browser tab, then stays out of the way. Replay
    it from the footer's `INTRO` button or with the `intro` command; add
-   `?nointro` to the URL to skip it while working on the site. The glTF CRT is
+   `?nointro` to the URL to skip it while working on the site; a tab opened in
+   the background starts the intro when it is first shown. The glTF CRT is
    `public/models/crt-tv.glb`, drawn by `CrtModel.tsx`: the screen powers on,
    runs a short BIOS, then settles on the identity, terminal art and prompt
    inside a rounded bezel; the glass bulges smoothly as the camera pushes in,
