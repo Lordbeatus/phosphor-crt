@@ -1,26 +1,6 @@
-Model Information:
-* title:	CRT TV
-* source:	https://sketchfab.com/3d-models/crt-tv-9ba4baa106e64319a0b540cf0af5aa9e
-* author:	Timothy Ahene (https://sketchfab.com/timothyahene)
+CRT TV model
 
-Model License:
-* license type:	SKETCHFAB Standard (https://sketchfab.com/licenses)
-* grant:	use worldwide, in all types of media, for all types of use
-		(whether commercial or non-commercial), in all types of derivative
-		works. No credit is required.
-* restriction:	quoted from the Sketchfab License Agreement: "You may not use
-		the 3D asset in a way that allows others to use or access the 3D
-		asset as a stand-alone file (for instance, no sub-license or sale by
-		you to others is allowed)."
+Generated for this project by tools/build-crt-model.mjs from three.js geometry.
+No third-party model, scan or texture is used.
 
-What that means here:
-* The optimised crt-tv.glb is checked in so this site's intro has a screen to
-  render into. It is not offered for reuse: do not redistribute the .glb as its
-  own download, inside a template, or in any package where the model is the
-  thing being shared.
-* If you fork this repository or start from its template, replace
-  public/models/crt-tv.glb with a model you are licensed to redistribute
-  (CC0, or CC BY with credit) before publishing.
-
-Credit is not required by the Standard license; it is given in README.md as a
-courtesy to the author.
+License: MIT — the same as the rest of this repository (root LICENSE).

@@ -37,13 +37,15 @@ Node works too: `npm install`, `npm run dev`, `npm run build`.
 - `src/components/CrtIntro.tsx` — the intro: the glTF CRT powering on, the
   portfolio booting on its glass, then a camera push through a warped screen
   shader. It is decorative, skippable and replayable.
-- `src/components/CrtModel.tsx` — the glTF television: it loads the optimised
+- `src/components/CrtModel.tsx` — the glTF television: it loads the generated
   model, finds the `TVScreen` surface, rasterises the power-on / BIOS / portfolio
   screen and its rounded bezel, and pushes the camera through it in the zoom.
   `three` and the model are
   lazy-loaded, so the rest of the site never downloads them.
-- `public/models/` — `crt-tv.glb`, the optimised 797 KB CRT (WebP textures), and
-  its license. The model is credited below.
+- `public/models/` — `crt-tv.glb`, the CRT the intro draws on. It is generated
+  from three.js geometry by `tools/build-crt-model.mjs` — no textures, no
+  third-party asset — and is MIT like the rest of the kit. Rerun
+  `bun tools/build-crt-model.mjs` after editing that script.
 - `src/components/Arcade.tsx` and `src/components/games/` — the hidden arcade,
   with Snake and Pong cabinets. `src/lib/games.ts` holds the shared canvas
   helpers (palette, backdrop, type).
@@ -154,14 +156,18 @@ tint and scanlines are decorative.
 
 ## Credits
 
-The intro uses [CRT TV](https://sketchfab.com/3d-models/crt-tv-9ba4baa106e64319a0b540cf0af5aa9e)
-by Timothy Ahene, published on Sketchfab under the Sketchfab Standard license
-(free to use, not a public-domain asset). The optimised model is
-`public/models/crt-tv.glb`; the terms, the restriction that matters here and
-the credit sit beside it in `public/models/crt-tv.LICENSE.txt`. That license
-forbids passing the model on as a stand-alone file, so the `.glb` is checked in
-to render this site, not as a reusable template asset. Everything else in the
-kit is original.
+The CRT is original to this project: `tools/build-crt-model.mjs` assembles it
+from three.js geometry — a rounded cabinet, a convex glass, two dials, a speaker
+grille and rubber feet — and exports `public/models/crt-tv.glb` without a single
+texture or third-party asset. Everything in the kit, from that model to the
+shader that draws the tube, the type, the ASCII art and the arcade, is covered
+by the MIT license below.
+
+## License
+
+MIT — see `LICENSE`. It covers the code, the styles, the ASCII art and the
+generated CRT model (`public/models/crt-tv.glb`), so this repository can be
+forked, restyled and published as it stands.
 
 ## Deploy
 
@@ -187,6 +193,6 @@ new page wants. The intro, arcade and project shots are optional: they live in
 `Arcade.tsx` and `Shot.tsx`, and the styles are grouped under comments in
 `styles.css`.
 
-The CRT model is licensed to this project, not to the template: read
-`public/models/crt-tv.LICENSE.txt` and swap in a model you may redistribute
-before publishing a fork.
+The CRT model is MIT too, so a fork can keep it, restyle it, or replace
+`public/models/crt-tv.glb` with another glTF whose screen material is named
+`TVScreen`. `bun tools/build-crt-model.mjs` rebuilds the one that ships.
