@@ -5,19 +5,20 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { person, prompt } from '../content'
 import { ARTS } from '../lib/ascii'
 import { asset } from '../lib/assets'
+import { BOOT_UI, ZOOM_MS } from '../lib/crtTiming'
+import { readPalette } from '../lib/palette'
 import { LOGO_PATTERN } from './Logo'
 
-const ZOOM_MS = 1450
 const MODEL_HEIGHT = 3
 const FOV = 32
 const SCREEN_W = 1024
 
-// Screen boot timing, in seconds from the model's first frame. The intro's
-// camera push starts at 2.55s, so the UI is up for roughly half a second first.
+// Screen boot timing, in seconds from the model's first frame. The intro starts
+// its camera push at BOOT_MS (lib/crtTiming), with the UI already up.
 const BOOT_BLACK = 0.16
 const BOOT_LINE = 0.5
 const BOOT_EXPAND = 0.84
-const BOOT_UI = 1.95
+
 
 type Props = {
   phase: 'boot' | 'zoom'
@@ -29,18 +30,7 @@ type Props = {
 
 type ScreenSurface = {
   texture: THREE.CanvasTexture
-  draw: (now: number, bootAt: number, staticMode: boolean) => void
-}
-
-function readColors() {
-  const style = getComputedStyle(document.documentElement)
-  const get = (name: string, fallback: string) => style.getPropertyValue(name).trim() || fallback
-  return {
-    ph: get('--ph', '#ff9f2e'),
-    dim: get('--ph-dim', '#e08a2a'),
-    glass: get('--glass', '#0d0703'),
-    glass2: get('--glass-2', '#170b04'),
-  }
+  draw: (now: number, bootAt: number, staticMode: boolean, compact: boolean) => void
 }
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value))
@@ -57,12 +47,8 @@ const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t 
  * The shader in the screen material adds the gentle tube bulge, the edge
  * split and the stronger warp as the camera pushes through it.
  */
-function makeScreen(
-  aspect: number,
-  uv: { x: number; y: number; w: number; h: number },
-  compact = false,
-): ScreenSurface {
-  const colors = readColors()
+function makeScreen(aspect: number, uv: { x: number; y: number; w: number; h: number }): ScreenSurface {
+  const colors = readPalette()
   // The model's screen UVs only cover part of the texture. Rasterise into
   // exactly that rectangle so the bezel and every line meet the real glass.
   const canvasW = SCREEN_W
@@ -167,7 +153,7 @@ function makeScreen(
     ctx.restore()
   }
 
-  const drawUi = (alpha: number, now: number, staticMode: boolean) => {
+  const drawUi = (alpha: number, now: number, staticMode: boolean, compact: boolean) => {
     ctx.save()
     ctx.globalAlpha = alpha
     ctx.textBaseline = 'alphabetic'
@@ -343,7 +329,7 @@ function makeScreen(
     ctx.restore()
   }
 
-  const draw = (now: number, bootAt: number, staticMode: boolean) => {
+  const draw = (now: number, bootAt: number, staticMode: boolean, compact: boolean) => {
     const t = staticMode ? 99 : (now - bootAt) / 1000
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     ctx.fillStyle = '#020100'
@@ -361,7 +347,7 @@ function makeScreen(
       if (biosAlpha > 0) drawBios(t - BOOT_EXPAND, biosAlpha)
 
       const uiAlpha = staticMode ? 1 : smoothstep(BOOT_UI - 0.16, BOOT_UI + 0.22, t)
-      if (uiAlpha > 0) drawUi(uiAlpha, now, staticMode)
+      if (uiAlpha > 0) drawUi(uiAlpha, now, staticMode, compact)
 
       drawGlass()
       drawBezel()
@@ -453,7 +439,7 @@ export function CrtModel({ phase, staticMode = false, onReady, onError }: Props)
     renderer.toneMappingExposure = 1.12
     renderer.setClearAlpha(0)
 
-    const colors = readColors()
+    const colors = readPalette()
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 100)
     const ambient = new THREE.AmbientLight(0xffe7d4, 0.78)
@@ -471,7 +457,6 @@ export function CrtModel({ phase, staticMode = false, onReady, onError }: Props)
     let bootAt = 0
     let zoomAt: number | null = null
     let baseY = 0
-    let ready = false
     let lastScreen = 0
     const startCam = new THREE.Vector3(1, 1, 8)
     const endCam = new THREE.Vector3(0, 0, 4)
@@ -480,8 +465,8 @@ export function CrtModel({ phase, staticMode = false, onReady, onError }: Props)
 
     // One predicate owns the close-up framing, the compact screen copy and
     // the warp disable, so a close-up can never show the zoom warp.
-    const isPhone = () =>
-      window.matchMedia('(pointer: coarse)').matches || Math.min(window.innerWidth, window.innerHeight) <= 500
+    const coarse = window.matchMedia('(pointer: coarse)')
+    const isPhone = () => coarse.matches || Math.min(window.innerWidth, window.innerHeight) <= 500
     const isCloseUp = () => isPhone() || camera.aspect < 0.8
 
     const resize = () => {
@@ -537,16 +522,14 @@ export function CrtModel({ phase, staticMode = false, onReady, onError }: Props)
         const age = (now - bootAt) / 1000
         const interval = !staticMode && age < 1.3 ? 70 : 220
         if (now - lastScreen > interval) {
-          surface.draw(now, bootAt, staticMode)
+          // The compact copy follows the live framing, so rotating a phone into
+          // or out of the close-up rebuilds the status and prompt at the right size.
+          surface.draw(now, bootAt, staticMode, isCloseUp())
           lastScreen = now
         }
       }
 
       renderer.render(scene, camera)
-      if (!ready && surface) {
-        ready = true
-        readyRef.current()
-      }
       raf = requestAnimationFrame(frame)
     }
 
@@ -645,7 +628,7 @@ export function CrtModel({ phase, staticMode = false, onReady, onError }: Props)
           scene.add(shadow)
 
           const closeUp = isCloseUp()
-          surface = makeScreen(screenSize.x / screenSize.y, uvRect, closeUp)
+          surface = makeScreen(screenSize.x / screenSize.y, uvRect)
           surface.texture.anisotropy = renderer.capabilities.getMaxAnisotropy()
 
           const materials = Array.isArray(screen.material) ? screen.material : [screen.material]
@@ -684,10 +667,15 @@ export function CrtModel({ phase, staticMode = false, onReady, onError }: Props)
           scene.add(screenLight)
 
           bootAt = performance.now()
-          surface.draw(bootAt, bootAt, staticMode)
+          surface.draw(bootAt, bootAt, staticMode, isCloseUp())
           resize()
           camera.position.copy(startCam)
           camera.lookAt(0, 0, 0)
+          // Paint one frame before announcing readiness, so the canvas fade-in
+          // never reveals an empty tube. Waiting for the rAF loop instead would
+          // strand the intro in a background tab, where rAF never runs.
+          renderer.render(scene, camera)
+          readyRef.current()
         } catch {
           errorRef.current()
         }

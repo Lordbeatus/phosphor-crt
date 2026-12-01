@@ -1,25 +1,14 @@
 // Shared canvas plumbing for the arcade cabinets. The games are drawn at a
 // fixed internal size and stretched by CSS, so they stay crisp and cheap.
 
-export type Palette = {
-  ph: string
-  dim: string
-  faint: string
-  glass: string
-  ink: string
-}
+import { readPalette } from './palette'
+import type { ThemeColors } from './palette'
 
-export function readPalette(): Palette {
-  const style = getComputedStyle(document.documentElement)
-  const get = (name: string, fallback: string) => style.getPropertyValue(name).trim() || fallback
-  return {
-    ph: get('--ph', '#ff9f2e'),
-    dim: get('--ph-dim', '#e08a2a'),
-    faint: get('--ph-faint', '#8a5418'),
-    glass: get('--glass', '#0d0703'),
-    ink: get('--ph-ink', '#1c0900'),
-  }
-}
+// The cabinets only need the phosphor and the glass; the 3D screen reads the
+// same helper (and two more shades), so there is one source for both.
+export type Palette = Pick<ThemeColors, 'ph' | 'dim' | 'faint' | 'glass' | 'ink'>
+
+export { readPalette }
 
 /** Size the backing store for the device pixel ratio and return a scaled 2D context. */
 export function setupCanvas(canvas: HTMLCanvasElement, width: number, height: number) {

@@ -1,14 +1,15 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
+import { BOOT_MS, ZOOM_MS } from '../lib/crtTiming'
 import { useReducedMotion } from '../lib/motion'
 
 // Three.js and the model wait for the intro, so the rest of the site never pays
 // for the renderer (and returning visitors never download it at all).
 const CrtModel = lazy(() => import('./CrtModel').then((m) => ({ default: m.CrtModel })))
 
-const BOOT_MS = 2550
-const ZOOM_MS = 1450
+/** How long the intro waits for the model before opening the site anyway. */
+const READY_TIMEOUT_MS = 12000
 
 /**
  * The intro: the glTF CRT from public/models, powering on and booting the
@@ -72,6 +73,14 @@ export function CrtIntro({ onDone }: { onDone: () => void }) {
       window.clearTimeout(bootTimer)
       window.clearTimeout(finishTimer)
     }
+  }, [finish, reduced, modelMode])
+
+  // A model that never reports a frame (a stalled download, a lost WebGL
+  // context) must not strand the intro on an empty room: open the site.
+  useEffect(() => {
+    if (reduced || modelMode !== 'waiting') return
+    const timer = window.setTimeout(finish, READY_TIMEOUT_MS)
+    return () => window.clearTimeout(timer)
   }, [finish, reduced, modelMode])
 
   return createPortal(

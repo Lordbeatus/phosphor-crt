@@ -297,6 +297,9 @@ summary,
 .shot-media {
   position: relative;
   overflow: hidden;
+  /* Hold the tube's glass while the JPEG decodes, so the frame never flashes
+     black on the way in. */
+  background: var(--glass);
 }
 .shot-img {
   display: block;

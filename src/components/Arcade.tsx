@@ -26,7 +26,9 @@ export function Arcade() {
       wide
       footer={
         <p className="m-0 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-micro text-ph-dim">
-          <span>ARROWS OR WASD MOVE · SPACE START / PAUSE · ESC CLOSE</span>
+          <span>
+            ARROWS OR WASD MOVE · {game === 'pong' ? 'SPACE SERVE / PAUSE' : 'SPACE START / PAUSE'} · ESC CLOSE
+          </span>
           <span>FREE PLAY / NO QUARTERS</span>
         </p>
       }

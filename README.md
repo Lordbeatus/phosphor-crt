@@ -87,7 +87,7 @@ Node works too: `npm install`, `npm run dev`, `npm run build`.
    cycle them, or use the COLOR row under the index (it works on touch; EFFECTS
    does the same for scanlines and flicker).
 4. **The mark.** `src/components/Logo.tsx` is a 10 × 10 pixel bitmap. Swap the
-   `PATTERN` rows for your own glyph, or drop the component.
+   `LOGO_PATTERN` rows for your own glyph, or drop the component.
 5. **Illustrations.** `src/lib/ascii.ts` exposes `circle`, `ring`, `rect`, `rows`,
    `union`, `stroke` and `line`, then rasterises a stack of them. The four
    portfolio arts are `terminal`, `person`, `layers` and `mail`; five extras are
@@ -154,10 +154,13 @@ tint and scanlines are decorative.
 ## Credits
 
 The intro uses [CRT TV](https://sketchfab.com/3d-models/crt-tv-9ba4baa106e64319a0b540cf0af5aa9e)
-by Timothy Ahene, published on Sketchfab under the Sketchfab Standard license.
-The optimised model is `public/models/crt-tv.glb`; the original license text is
-beside it in `public/models/crt-tv.LICENSE.txt`. Everything else in the kit is
-original.
+by Timothy Ahene, published on Sketchfab under the Sketchfab Standard license
+(free to use, not a public-domain asset). The optimised model is
+`public/models/crt-tv.glb`; the terms, the restriction that matters here and
+the credit sit beside it in `public/models/crt-tv.LICENSE.txt`. That license
+forbids passing the model on as a stand-alone file, so the `.glb` is checked in
+to render this site, not as a reusable template asset. Everything else in the
+kit is original.
 
 ## Deploy
 
@@ -182,3 +185,7 @@ new page wants. The intro, arcade and project shots are optional: they live in
 `CrtIntro.tsx` + `CrtModel.tsx` (with their glTF in `public/models/`),
 `Arcade.tsx` and `Shot.tsx`, and the styles are grouped under comments in
 `styles.css`.
+
+The CRT model is licensed to this project, not to the template: read
+`public/models/crt-tv.LICENSE.txt` and swap in a model you may redistribute
+before publishing a fork.
