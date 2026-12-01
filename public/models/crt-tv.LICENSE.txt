@@ -3,4 +3,4 @@ CRT TV model
 Generated for this project by tools/build-crt-model.mjs from three.js geometry.
 No third-party model, scan or texture is used.
 
-License: MIT — the same as the rest of this repository (root LICENSE).
+License: MIT — the same as the rest of this repository. See ../LICENSE.

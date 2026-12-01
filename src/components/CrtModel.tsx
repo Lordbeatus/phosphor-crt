@@ -404,10 +404,11 @@ const FRAGMENT_SHADER = /* glsl */ `
 `
 
 /**
- * The real CRT. It loads the optimised glTF, finds the TVScreen surface, puts
- * the portfolio on it, and pushes the camera through that glass when the intro
- * enters its zoom phase. There is no CSS television behind this: if the model
- * cannot load, CrtIntro finishes straight to the site.
+ * The real CRT. It loads the glTF that tools/build-crt-model.mjs generates,
+ * finds the TVScreen surface, puts the portfolio on it, and pushes the camera
+ * through that glass when the intro enters its zoom phase. There is no CSS
+ * television behind this: if the model cannot load, CrtIntro finishes straight
+ * to the site.
  */
 export function CrtModel({ phase, staticMode = false, onReady, onError }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)

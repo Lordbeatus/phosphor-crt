@@ -159,15 +159,15 @@ tint and scanlines are decorative.
 The CRT is original to this project: `tools/build-crt-model.mjs` assembles it
 from three.js geometry — a rounded cabinet, a convex glass, two dials, a speaker
 grille and rubber feet — and exports `public/models/crt-tv.glb` without a single
-texture or third-party asset. Everything in the kit, from that model to the
-shader that draws the tube, the type, the ASCII art and the arcade, is covered
-by the MIT license below.
+texture or third-party asset. The rest of the kit is original too: the shader
+that draws the tube, the type, the ASCII art and the arcade.
 
 ## License
 
 MIT — see `LICENSE`. It covers the code, the styles, the ASCII art and the
 generated CRT model (`public/models/crt-tv.glb`), so this repository can be
-forked, restyled and published as it stands.
+forked, restyled and published as it stands. `public/LICENSE` is the same file,
+so the built site carries the notice at `/LICENSE` too.
 
 ## Deploy
 
